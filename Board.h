@@ -3,11 +3,12 @@
 
 #include <string>
 #include <iostream>
+#include "Tile.h"
 
 class Board{
     public:
         Board();
-        Board(std::string);
+        Board(Tile**);
         
         // Main functions for Game
         void editBoard(char, int);
@@ -20,10 +21,16 @@ class Board{
         void printBoard();
         void printDetailedBoard();
         void printDebugBoard(int);
+        
+        // board tiles
+        Tile** getBoardTiles();
+        void setBoardTiles(Tile** boardTiles);
     private:
         //both boards should be updated when players move
         std::string board;
         std::string detailedBoard;
+        Tile** boardTiles;
+
 };
 
 #endif

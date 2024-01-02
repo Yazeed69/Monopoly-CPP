@@ -3,9 +3,11 @@
 
 #include "Tile.h"
 
-class TaxTile : Tile{
+class TaxTile : public Tile{
     public:
         TaxTile();
+        TaxTile(std::string, std::string);
+        void action() override{std::cout << getTileName() << std::endl;}
     private:
         int tax;
 };

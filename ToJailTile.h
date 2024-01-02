@@ -3,9 +3,11 @@
 
 #include "Tile.h"
 
-class ToJailTile : Tile {
+class ToJailTile : public Tile {
     public:
         ToJailTile();
+        ToJailTile(std::string, std::string);
+        void action() override{std::cout << getTileName() << std::endl;}
     private:
 };
 

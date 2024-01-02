@@ -3,9 +3,11 @@
 
 #include "Tile.h"
 
-class GoTile : Tile {
+class GoTile : public Tile {
     public:
         GoTile();
+        GoTile(std::string, std::string);
+        void action() override{std::cout << getTileName() << std::endl;}
     private:
         int reward;
 };

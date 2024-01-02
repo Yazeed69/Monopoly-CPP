@@ -4,11 +4,16 @@
 Tile::Tile(){
     name = "";
     abbreviation = "";
+    path = "    ";
+    dpath = "....";
+    
 }
 
 Tile::Tile(std::string name, std::string abbreviation){
     this->name = name;
     this->abbreviation = abbreviation;
+    path = "    ";
+    dpath = "....";
 }
 
 std::string Tile::getTileName(){
@@ -25,4 +30,16 @@ void Tile::setTileName(std::string name){
 
 void Tile::setTileAbbreviation(std::string abbreviation){
     this->abbreviation = abbreviation;
+}
+
+std::string Tile::getPath(){
+    return path;
+}
+
+std::string Tile::getDPath(){
+    return dpath;
+}
+
+void Tile::setPath(std::string path){
+    this->path = path;
 }

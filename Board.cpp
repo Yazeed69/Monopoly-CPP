@@ -33,38 +33,9 @@ Board::Board(){
 "       ....  ....................................  ....    \n";
 }
 
-Board::Board(std::string file){
-        board = 
-"                                                           \n"
-"        FP    KA  ??  IA  IA  BR  AA  VA  WW  MG    {}     \n"
-"        NA                                          PA     \n"
-"        TA                                          NC     \n"
-"        CC                                          CC     \n"
-"        SP                   5 C                    PA     \n"
-"        PR                   ? 4                    SL     \n"
-"        VA                                          ??     \n"
-"        SA                                          PP     \n"
-"        EC                                          LT     \n"
-"        SP                                          BW     \n"
-"        {}    CA  VA  ??  OA  RR  IT  BA  CC  MA    GO     \n"
-"                                                           \n";
-
-    detailedBoard =
-"       ....  ....................................  ....    \n"
-"        FP    KA  ??  IA  IA  BR  AA  VA  WW  MG    {}     \n"
-"   .... NA                                          PA ....\n"
-"   .... TA                                          NC ....\n"
-"   .... CC                                          CC ....\n"
-"   .... SP                   5 C                    PA ....\n"
-"   .... PR                   ? 4                    SL ....\n"
-"   .... VA                                          ?? ....\n"
-"   .... SA                                          PP ....\n"
-"   .... EC                                          LT ....\n"
-"   .... SP                                          BW ....\n"
-"        {}    CA  VA  ??  OA  RR  IT  BA  CC  MA    GO     \n"
-"       ....  ....................................  ....    \n";
+Board::Board(Tile** boardTile){
+    
 }
-
 
 // Only pawn paths and dice values should change during play.
 void Board::editBoard(char character, int index){
@@ -136,4 +107,12 @@ void Board::printDebugBoard(int version){
             }
         break;
     }
+}
+
+Tile** Board::getBoardTiles(){
+    return boardTiles;
+}
+
+void Board::setBoardTiles(Tile** boardTile){
+    this->boardTiles = boardTile;
 }

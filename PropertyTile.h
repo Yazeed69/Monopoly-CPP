@@ -4,9 +4,11 @@
 #include "Tile.h"
 #include "Player.h"
 
-class PropertyTile : Tile{
+class PropertyTile : public Tile{
     public:
         PropertyTile();
+        PropertyTile(std::string, std::string);
+        void action() override{std::cout << getTileName() << std::endl;}
     private:
         std::string colorSet;
         Player* owner;

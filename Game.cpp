@@ -2,31 +2,18 @@
 #include <sstream>
 #include "Player.h"
 #include "Board.h"
+#include "BoardMaster.h"
 
 int numOfPlayers = 1;
 
 int main(){
-    std::cout << "Start of The Game";
+    std::cout << "Start of The Game" << std::endl;
 
-    std::cout << "Initialize Players ..." << std::endl;
-    std::string line;
-    std::cout << "Enter Players Name:" << std::endl;
-    std::getline(std::cin, line);
-    std::istringstream iss(line);
-    std::string* names = new std::string[numOfPlayers];
-    for (int i = 0; i < numOfPlayers; i++){
-        iss >> names[i];
-    }
-    Player* players = new Player[numOfPlayers];
-    for (int i = 0; i < numOfPlayers; i++){
-        players[i].setPlayerName(names[i]);
-        std::cout << players[i].getPlayerName() << std::endl;
-    }
+    BoardMaster* bm = new BoardMaster();
 
-    Board* board = new Board;
-    board->printDebugBoard(3);
+    Board* board = bm->createBoard();
+    board->printBoard();
+    board->printDetailedBoard();
 
-
-    delete [] players;
     delete board;
 }

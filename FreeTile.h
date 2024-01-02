@@ -5,9 +5,11 @@
 #include "Player.h"
 
 
-class FreeTile : Tile {
+class FreeTile : public Tile {
     public:
         FreeTile();
+        FreeTile(std::string, std::string);
+        void action() override{std::cout << getTileName() << std::endl;}
     private:
         int money;
 };
