@@ -16,6 +16,7 @@ class BoardMaster{
         BoardMaster(std::string);
         // Validate the tile definitions before building the board.
         Board* createBoard();
+        void updateBoard(Board*);
         
     private:
         bool isWithinLimit(char, int); // checks if a specific tile exceeds amount

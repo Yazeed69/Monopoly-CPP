@@ -109,6 +109,68 @@ void Board::printDebugBoard(int version){
     }
 }
 
+// Player Board Functions
+void Board::initPlayersOnBoard(Player* players, int n){
+    for (int i = 0; i < n; i++){
+        playerLocations[players[i]] = 0;
+        boardTiles[0]->enterPath(players[i].getPlayerPawn());
+    }
+}
+
+int Board::returnPlayerLocation(const Player& player) const{
+    auto it = playerLocations.find(player);
+    if (it != playerLocations.end()){
+        return it->second;
+    } else {
+        return -1;
+    }
+}
+
+void Board::stepForawrd(Player& player){
+    auto it = playerLocations.find(player);
+    if (it != playerLocations.end()){
+        boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
+        it->second += 1;
+        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+    } else {
+        return; // player doesn't exist in the map / couldn't be found.
+    }
+}
+
+void Board::moveForward(Player& player, int n){
+    auto it = playerLocations.find(player);
+    if (it != playerLocations.end()){
+        boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
+        it->second += n;
+        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+    } else {
+        return; // player doesn't exist in the map / couldn't be found.
+    }
+}
+
+void Board::stepBackward(Player& player){
+    auto it = playerLocations.find(player);
+    if (it != playerLocations.end()){
+        boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
+        it->second -= 1;
+        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+    } else {
+        return; // player doesn't exist in the map / couldn't be found.
+    }
+}
+
+void Board::moveBackward(Player& player, int n){
+    auto it = playerLocations.find(player);
+    if (it != playerLocations.end()){
+        boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
+        it->second -= n;
+        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+    } else {
+        return; // player doesn't exist in the map / couldn't be found.
+    }
+}
+
+
 Tile** Board::getBoardTiles(){
     return boardTiles;
 }

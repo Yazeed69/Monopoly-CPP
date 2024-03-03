@@ -13,6 +13,8 @@ class Tile{
         std::string getTileAbbreviation();
         std::string getPath();
         std::string getDPath();
+        void enterPath(char); // if a pawn enters a path, edit the path visually
+        void exitPath(char); // if a pawn exits a path edit the path visually
         void setTileName(std::string);
         void setTileAbbreviation(std::string);
         void setPath(std::string);

@@ -40,6 +40,26 @@ std::string Tile::getDPath(){
     return dpath;
 }
 
+void Tile::enterPath(char pawn){
+    for (int i = 0; i < path.size(); i++){
+        if (path[i] == ' '){
+            path[i] = pawn;
+            dpath[i] = pawn;
+            return;
+        }
+    }
+}
+
+void Tile::exitPath(char pawn){
+    for (int i = 0; i < path.size(); i++){
+        if (path[i] == pawn){
+            path[i] = ' ';
+            dpath[i] = '-';
+            return;
+        }
+    }
+}
+
 void Tile::setPath(std::string path){
     this->path = path;
 }
