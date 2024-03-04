@@ -120,7 +120,7 @@ void Board::initPlayersOnBoard(Player* players, int n){
 int Board::returnPlayerLocation(const Player& player) const{
     auto it = playerLocations.find(player);
     if (it != playerLocations.end()){
-        return it->second;
+        return (it->second%40);
     } else {
         return -1;
     }
@@ -153,7 +153,8 @@ void Board::stepBackward(Player& player){
     if (it != playerLocations.end()){
         boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
         it->second -= 1;
-        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+        if (it->second < 0){it->second = 40 + it->second;}
+        boardTiles[it->second]->enterPath(player.getPlayerPawn());
     } else {
         return; // player doesn't exist in the map / couldn't be found.
     }
@@ -164,7 +165,8 @@ void Board::moveBackward(Player& player, int n){
     if (it != playerLocations.end()){
         boardTiles[it->second%40]->exitPath(player.getPlayerPawn());
         it->second -= n;
-        boardTiles[it->second%40]->enterPath(player.getPlayerPawn());
+        if (it->second < 0){it->second = 40 + it->second;}
+        boardTiles[it->second]->enterPath(player.getPlayerPawn());
     } else {
         return; // player doesn't exist in the map / couldn't be found.
     }

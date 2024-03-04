@@ -8,7 +8,7 @@
 #include "Board.h"
 #include "GameVariables.h"
 #include "Tiles.h"
-
+#include "Dice.h"
 
 class BoardMaster{
     public:
@@ -17,6 +17,7 @@ class BoardMaster{
         // Validate the tile definitions before building the board.
         Board* createBoard();
         void updateBoard(Board*);
+        int roll();
         
     private:
         bool isWithinLimit(char, int); // checks if a specific tile exceeds amount
@@ -25,6 +26,8 @@ class BoardMaster{
         Tile** boardTiles;
         Board* board;
         int size;
+        Dice* dices;
+        int numOfDices;
 };
 
 #endif

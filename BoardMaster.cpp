@@ -5,6 +5,8 @@ BoardMaster::BoardMaster(){
     bool valid = false;
     size = 0;
     fileName = "Default.txt";
+    numOfDices = 2;
+    dices = new Dice[numOfDices];
     valid = isFileValid(fileName, size);
     createBoard();
 }
@@ -18,8 +20,8 @@ Board* BoardMaster::createBoard(){
 "   " + board->getBoardTiles()[19]->getPath()+ " " + board->getBoardTiles()[19]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[31]->getTileAbbreviation()+ " " + board->getBoardTiles()[31]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[18]->getPath()+ " " + board->getBoardTiles()[18]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[32]->getTileAbbreviation()+ " " + board->getBoardTiles()[32]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[17]->getPath()+ " " + board->getBoardTiles()[17]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[33]->getTileAbbreviation()+ " " + board->getBoardTiles()[33]->getPath()+ "\n"+
-"   " + board->getBoardTiles()[16]->getPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + "5" + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getPath()+ "\n"+
-"   " + board->getBoardTiles()[15]->getPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + "4" + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getPath()+ "\n"+
+"   " + board->getBoardTiles()[16]->getPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + std::to_string(dices[0].getFaceUp()) + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getPath()+ "\n"+
+"   " + board->getBoardTiles()[15]->getPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + std::to_string(dices[1].getFaceUp()) + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[14]->getPath()+ " " + board->getBoardTiles()[14]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[36]->getTileAbbreviation()+ " " + board->getBoardTiles()[36]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[13]->getPath()+ " " + board->getBoardTiles()[13]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[37]->getTileAbbreviation()+ " " + board->getBoardTiles()[37]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[12]->getPath()+ " " + board->getBoardTiles()[12]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[38]->getTileAbbreviation()+ " " + board->getBoardTiles()[38]->getPath()+ "\n"+
@@ -33,8 +35,8 @@ Board* BoardMaster::createBoard(){
 "   " + board->getBoardTiles()[19]->getDPath()+ " " + board->getBoardTiles()[19]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[31]->getTileAbbreviation()+ " " + board->getBoardTiles()[31]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[18]->getDPath()+ " " + board->getBoardTiles()[18]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[32]->getTileAbbreviation()+ " " + board->getBoardTiles()[32]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[17]->getDPath()+ " " + board->getBoardTiles()[17]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[33]->getTileAbbreviation()+ " " + board->getBoardTiles()[33]->getDPath()+ "\n"+
-"   " + board->getBoardTiles()[16]->getDPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + "5" + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getDPath()+ "\n"+
-"   " + board->getBoardTiles()[15]->getDPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + "4" + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getDPath()+ "\n"+
+"   " + board->getBoardTiles()[16]->getDPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + std::to_string(dices[0].getFaceUp()) + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getDPath()+ "\n"+
+"   " + board->getBoardTiles()[15]->getDPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + std::to_string(dices[1].getFaceUp()) + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[14]->getDPath()+ " " + board->getBoardTiles()[14]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[36]->getTileAbbreviation()+ " " + board->getBoardTiles()[36]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[13]->getDPath()+ " " + board->getBoardTiles()[13]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[37]->getTileAbbreviation()+ " " + board->getBoardTiles()[37]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[12]->getDPath()+ " " + board->getBoardTiles()[12]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[38]->getTileAbbreviation()+ " " + board->getBoardTiles()[38]->getDPath()+ "\n"+
@@ -55,8 +57,8 @@ board->setBoardTiles(boardTiles);
 "   " + board->getBoardTiles()[19]->getPath()+ " " + board->getBoardTiles()[19]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[31]->getTileAbbreviation()+ " " + board->getBoardTiles()[31]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[18]->getPath()+ " " + board->getBoardTiles()[18]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[32]->getTileAbbreviation()+ " " + board->getBoardTiles()[32]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[17]->getPath()+ " " + board->getBoardTiles()[17]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[33]->getTileAbbreviation()+ " " + board->getBoardTiles()[33]->getPath()+ "\n"+
-"   " + board->getBoardTiles()[16]->getPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + "5" + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getPath()+ "\n"+
-"   " + board->getBoardTiles()[15]->getPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + "4" + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getPath()+ "\n"+
+"   " + board->getBoardTiles()[16]->getPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + std::to_string(dices[0].getFaceUp()) + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getPath()+ "\n"+
+"   " + board->getBoardTiles()[15]->getPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + std::to_string(dices[1].getFaceUp()) + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[14]->getPath()+ " " + board->getBoardTiles()[14]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[36]->getTileAbbreviation()+ " " + board->getBoardTiles()[36]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[13]->getPath()+ " " + board->getBoardTiles()[13]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[37]->getTileAbbreviation()+ " " + board->getBoardTiles()[37]->getPath()+ "\n"+
 "   " + board->getBoardTiles()[12]->getPath()+ " " + board->getBoardTiles()[12]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[38]->getTileAbbreviation()+ " " + board->getBoardTiles()[38]->getPath()+ "\n"+
@@ -70,8 +72,8 @@ board->setBoardTiles(boardTiles);
 "   " + board->getBoardTiles()[19]->getDPath()+ " " + board->getBoardTiles()[19]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[31]->getTileAbbreviation()+ " " + board->getBoardTiles()[31]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[18]->getDPath()+ " " + board->getBoardTiles()[18]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[32]->getTileAbbreviation()+ " " + board->getBoardTiles()[32]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[17]->getDPath()+ " " + board->getBoardTiles()[17]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[33]->getTileAbbreviation()+ " " + board->getBoardTiles()[33]->getDPath()+ "\n"+
-"   " + board->getBoardTiles()[16]->getDPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + "5" + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getDPath()+ "\n"+
-"   " + board->getBoardTiles()[15]->getDPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + "4" + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getDPath()+ "\n"+
+"   " + board->getBoardTiles()[16]->getDPath()+ " " + board->getBoardTiles()[16]->getTileAbbreviation()+ "                   " + std::to_string(dices[0].getFaceUp()) + " " + "C                    " +board->getBoardTiles()[34]->getTileAbbreviation()+ " " + board->getBoardTiles()[34]->getDPath()+ "\n"+
+"   " + board->getBoardTiles()[15]->getDPath()+ " " + board->getBoardTiles()[15]->getTileAbbreviation()+ "                   ?" + " " + std::to_string(dices[1].getFaceUp()) + "                    " +board->getBoardTiles()[35]->getTileAbbreviation()+ " " + board->getBoardTiles()[35]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[14]->getDPath()+ " " + board->getBoardTiles()[14]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[36]->getTileAbbreviation()+ " " + board->getBoardTiles()[36]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[13]->getDPath()+ " " + board->getBoardTiles()[13]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[37]->getTileAbbreviation()+ " " + board->getBoardTiles()[37]->getDPath()+ "\n"+
 "   " + board->getBoardTiles()[12]->getDPath()+ " " + board->getBoardTiles()[12]->getTileAbbreviation()+ "                                          " + board->getBoardTiles()[38]->getTileAbbreviation()+ " " + board->getBoardTiles()[38]->getDPath()+ "\n"+
@@ -81,6 +83,15 @@ board->setBoardTiles(boardTiles);
 
     board->setDetailedBoard(dboardStr);
     board->setBoard(boardStr);
+}
+
+int BoardMaster::roll(){
+    int r = 0;
+    for (int i = 0; i < numOfDices; i++){
+        dices[i].roll();
+        r += dices[i].getFaceUp();
+    }
+    return r;
 }
 
 bool BoardMaster::isWithinLimit(char type, int count){
@@ -132,8 +143,10 @@ bool BoardMaster::isFileValid(std::string fileName, int &size){
                     std::string colorSet;
                     int price, aloneRent, monopolyRent, oneHouseRent, twoHousesRent, threeHousesRent, fourHousesRent, hotelRent, mortgage, houseCost, hotelCost;
                     file >> colorSet >> price >> aloneRent >> monopolyRent >> oneHouseRent >> twoHousesRent >> threeHousesRent >> fourHousesRent >> mortgage >> houseCost >> hotelCost;
+                    std::string description;
+                    std::getline(file >> std::ws, description);
                     if (!isWithinLimit('p', ++propertyTile)){std::cerr << "Too many Properties max is 22" << std::endl; return false;}
-                    boardTiles[i++] = new PropertyTile(name, abbreviation);
+                    boardTiles[i++] = new PropertyTile(name, abbreviation, description);
                 }
                 break;
                 case 'r':{

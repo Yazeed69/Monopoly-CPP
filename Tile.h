@@ -21,6 +21,7 @@ class Tile{
         
 
         virtual void action() = 0;
+        virtual void desc() = 0;
     private:
     std::string name;
     std::string abbreviation;
