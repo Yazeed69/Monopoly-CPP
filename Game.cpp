@@ -50,6 +50,22 @@ void beforeAction(Player& player, BoardMaster* bm, Board* board){
     while (!rolled){
         std::cout << "Pick an option: ";
         std::cin >> option;
+        switch (option){
+            case 1:
+                bm->roll();
+                bm->updateBoard(board);
+                board->printBoard();
+            break;
+            case 2:
+                std::cout << "Trade" << std::endl;
+            break;
+            case 3:
+                std::cout << "Mortgage" << std::endl;
+            break;
+            case 4:
+                std::cout << "UnMortgage" << std::endl;
+            break;
+        }
     }
 }
 
@@ -72,8 +88,7 @@ int main(){
         activePlayer = players[turn++%numOfPlayers];
         std::cout << activePlayer.getPlayerName() << "'s Turn\n" << std::endl;
         // before roll
-        bm->updateBoard(board);
-        board->printBoard();
+        beforeAction(activePlayer,bm,board);
         // after roll
         board->getBoardTiles()[board->returnPlayerLocation(activePlayer)]->action();
     }
