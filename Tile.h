@@ -1,7 +1,7 @@
 #ifndef TILE_H
 #define TILE_H
 
-#include "BoardMaster.h"
+
 #include <string>
 #include <iostream>
 #include <sstream>

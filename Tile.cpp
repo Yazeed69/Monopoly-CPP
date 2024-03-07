@@ -99,8 +99,6 @@ bool isException(char ch) {
         case '+':
         case '=':
         case '$':
-        case '€':
-        case '£':
         case ',':
         case ';':
         case '!':
