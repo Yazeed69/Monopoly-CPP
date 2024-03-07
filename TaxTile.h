@@ -7,11 +7,8 @@ class TaxTile : public Tile{
     public:
         TaxTile();
         TaxTile(std::string, std::string);
-        void desc() override{
-            std::cout << getTileAbbreviation() << std::endl;
-            std::cout << "Pay your dues through income tax or luxury tax, a necessary evil that can deplete your funds." << std::endl;
-        }
-        void action() override{std::cout << getTileName() << std::endl;}
+        void action() override;
+        void desc() override;
     private:
         int tax;
 };

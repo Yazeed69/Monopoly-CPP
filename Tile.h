@@ -1,10 +1,13 @@
 #ifndef TILE_H
 #define TILE_H
 
+#include "BoardMaster.h"
 #include <string>
 #include <iostream>
+#include <sstream>
+#include <cctype>
 
-class Tile{
+class Tile {
     public:
         Tile();
         Tile(std::string, std::string);
@@ -23,6 +26,8 @@ class Tile{
         virtual void action() = 0;
         virtual void desc() = 0;
     private:
+    std::string fixName(std::string); // takes a string, looks for upper letters then places spaces next to them, as they are all 1 string 
+    bool isException(char);
     std::string name;
     std::string abbreviation;
     std::string path; // normal view path

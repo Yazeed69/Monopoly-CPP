@@ -10,7 +10,7 @@ Tile::Tile(){
 }
 
 Tile::Tile(std::string name, std::string abbreviation){
-    this->name = name;
+    this->name = fixName(name);
     this->abbreviation = abbreviation;
     path = "    ";
     dpath = "....";
@@ -62,4 +62,50 @@ void Tile::exitPath(char pawn){
 
 void Tile::setPath(std::string path){
     this->path = path;
+}
+
+std::string Tile::fixName(std::string name){
+    std::stringstream fixed_name;
+    for (int i = 0; i < name.length(); i++){
+        if (i != 0 && isupper(name[i])){
+            if (name[i-1] != '-' && name[i-1] != '&' && name[i-1] != '.' && name[i-1] != '/'){
+                fixed_name << " ";
+            } 
+        } 
+        fixed_name << name[i];
+    }
+    return fixed_name.str();
+}
+
+bool isException(char ch) {
+    // Check for numerals
+    if (isdigit(ch)) return true;
+    if (ispunct(ch)) return true;
+    // Check for specific punctuation marks and special characters considered as exceptions
+    switch(ch) {
+        case '-':
+        case '&':
+        case '.':
+        case '/':
+        case '(':
+        case ')':
+        case '[':
+        case ']':
+        case '{':
+        case '}':
+        case '\'':
+        case '\"':
+        case '_':
+        case '+':
+        case '=':
+        case '$':
+        case '€':
+        case '£':
+        case ',':
+        case ';':
+        case '!':
+            return true;
+        default:
+            return false;
+    }
 }

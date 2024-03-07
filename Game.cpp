@@ -38,6 +38,25 @@ void action(Player& player, Board* board, BoardMaster* bm){
     }
 }
 
+
+void beforeAction(Player& player, BoardMaster* bm, Board* board){
+    std::cout << "You are standing on: " << board->getBoardTiles()[board->returnPlayerLocation(player)]->getTileName() << std::endl;
+    std::cout << "1. Roll" << std::endl;
+    std::cout << "2. Trade" << std::endl;
+    std::cout << "3. Mortgage" << std::endl;
+    std::cout << "4. UnMortgage" << std::endl;
+    bool rolled = false;
+    int option;
+    while (!rolled){
+        std::cout << "Pick an option: ";
+        std::cin >> option;
+    }
+}
+
+void afterAction(Player& player, BoardMaster* bm, Board* board){
+    
+}
+
 int main(){
     BoardMaster* bm = new BoardMaster();
     Board* board = bm->createBoard();
@@ -53,11 +72,10 @@ int main(){
         activePlayer = players[turn++%numOfPlayers];
         std::cout << activePlayer.getPlayerName() << "'s Turn\n" << std::endl;
         // before roll
-        action(activePlayer, board, bm);
         bm->updateBoard(board);
         board->printBoard();
         // after roll
-        board->getBoardTiles()[board->returnPlayerLocation(activePlayer)]->desc();
+        board->getBoardTiles()[board->returnPlayerLocation(activePlayer)]->action();
     }
 
     delete [] players;
