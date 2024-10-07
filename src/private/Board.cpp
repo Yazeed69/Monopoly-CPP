@@ -3,7 +3,7 @@
 Board::Board(Player** players){
     this->players = players;
     this->dies = new Dice[2];
-    this->valid = is_File_Valid("default.txt");
+    this->valid = is_File_Valid("src/assets/default.txt");
     if (valid){
         create_board();
     }
