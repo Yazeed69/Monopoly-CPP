@@ -6,3 +6,7 @@ UtilityTile::UtilityTile(std::string color, std::string name, std::string abbrev
     this->purchase_price = purchase_price;
     this->mortgage = mortgage;
 }
+
+void UtilityTile::Action(GameContext* context){
+    
+}

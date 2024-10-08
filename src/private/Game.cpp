@@ -1,37 +1,47 @@
 #include "Game.h"
 
 // Default Game
-Game::Game(){
+Game::Game(bool debug = 0){
     turns = 0;
-    init_players();
+    init_players(debug);
     this->board = new Board(players);
+    randomize_players_order();
     current_player = players[turns];
+    this->context = new GameContext(this->board);
+    this->context->update_context(current_player);
 }
-
-void Game::start_game(){
-    sort_players();
-}
-
 
 Player** Game::get_players(){
     return players;
 }
 
+Player* Game::get_player(){
+    return current_player;
+}
 
 Board* Game::get_board(){
     return board;
 }
 
+Tile* Game::get_tile(){
+    return current_tile;
+}
+
+GameContext* Game::get_context(){
+    return context;
+}
+
+// roll dice, assign player the roll # they got, move the player pawn.
 void Game::roll_dice(){
     int r = board->roll_dies();
     current_player->set_roll(r);
-    std::cout << current_player->get_name() << " Rolled a " << current_player->get_roll() << std::endl;
     //move current player
-    board->move_pawn(current_player, r);
+    current_tile = board->move_pawn(current_player, r);
 }
 
 void Game::end_turn(){
     current_player = players[turns++%4];
+    context->update_context(current_player);
 }
 
 bool Game::duplicates(){
@@ -45,7 +55,7 @@ bool Game::duplicates(){
     return false;
 }
 
-void Game::sort_players(){
+void Game::randomize_players_order(){
     bool sorted = false;
     while (!sorted){
         while (turns < 4){
@@ -56,7 +66,6 @@ void Game::sort_players(){
         std::sort(players, players + 4, Player::comparePlayersByRoll);
         if (duplicates()){
             sorted = false;
-            std::cout << "Players tied. Roll again to determine turn order." << std::endl;
         } else {
             sorted = true;
         }
@@ -70,15 +79,22 @@ void Game::sort_players(){
 }
 
 
-void Game::init_players(){
+void Game::init_players(bool debug = false){
     this->players = new Player*[4];
-    for (int i = 0; i < 4; i++){
-        std::string name;
-        char pawn;
-        std::cout << "Enter Player" << i+1 << " name: ";
-        std::cin >> name;
-        std::cout << "Enter Player" << i+1 << " pawn: ";
-        std::cin >> pawn;
-        this->players[i] = new Player(name, pawn);
+    if (!debug){
+        for (int i = 0; i < 4; i++){
+            std::string name;
+            char pawn;
+            std::cout << "Enter Player" << i+1 << " name: ";
+            std::cin >> name;
+            std::cout << "Enter Player" << i+1 << " pawn: ";
+            std::cin >> pawn;
+            this->players[i] = new Player(name, pawn);
+        }
+    } else {
+        this->players[0] = new Player("Player 1", 'A');
+        this->players[1] = new Player("Player 2", 'B');
+        this->players[2] = new Player("Ahmad", 'A');
+        this->players[3] = new Player("Furqan", 'F');
     }
 }

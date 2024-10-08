@@ -2,11 +2,6 @@
 #include "Game.h"
 
 
-void start_game(Game& m){
-    m.start_game();
-    clear_console();
-}
-
 void print_board(Game& m){
     clear_console();
     m.get_board()->update_board();
@@ -22,20 +17,39 @@ void end_turn(Game& m){
 }
 
 int main(){
-    Game m;
-    start_game(m);
-    print_board(m);
+    Game g(1);
+    clear_console();
+    g.get_board()->update_board();
+    g.get_board()->print_board();
+    std::cout << g.get_player()->get_name() << " Turn" << std::endl;
+    std::cout << "1. Roll   2. Manage    3. Trade" << std::endl;
     int option;
-    while (true){
+    int valid = 0;
+    while (valid == 0){
         std::cin >> option;
         switch (option){
             case 1:
-                roll_dice(m);
-                print_board(m);
+                g.roll_dice();
+                clear_console();
+                g.get_board()->update_board();
+                g.get_board()->print_board();
+                std::cout << g.get_player()->get_name() << " Landed on " << g.get_tile()->get_name() << std::endl;
+                g.get_tile()->Action(g.get_context());
+                valid = 1;
             break;
             case 2:
+                std::cout << "Manage";
+                valid = 1;
             break;
-        }
-        end_turn(m);
+            case 3:
+                std::cout << "Trade";
+                valid = 1;
+            break;
+            default:
+                clear_console();
+                g.get_board()->print_board();
+                std::cout << g.get_player()->get_name() << " Turn" << std::endl;
+                std::cout << "1. Roll   2. Manage    3. Trade" << std::endl;
+        }   
     }
 }

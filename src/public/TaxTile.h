@@ -6,6 +6,7 @@
 class TaxTile : public Tile {
     public:
         TaxTile(std::string color, std::string name, std::string abbreviation, std::string description, int tax_charge);
+        void Action (GameContext* context) override;
     private:
         int tax_charge;
 };

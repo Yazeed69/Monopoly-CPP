@@ -184,14 +184,15 @@ int Board::roll_dies(){
 }
 
 
-void Board::move_pawn(Player* player, int n){
+Tile* Board::move_pawn(Player* player, int n){
     auto it = player_locations.find(player);
     if (it != player_locations.end()){
         tiles[it->second%40]->exitPath(it->first->get_pawn());
         it->second += n;
         tiles[it->second%40]->enterPath(it->first->get_pawn());
+        return tiles[it->second%40];
     }
-    return;
+    return nullptr;
 }
 
 void Board::step_pawn(Player* player){

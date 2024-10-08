@@ -1,8 +1,12 @@
 #ifndef TILE_H
 #define TILE_H
 
+#include <iostream>
 #include <string>
 #include "Colors.h"
+
+class GameContext;
+
 
 class Tile{
     public:
@@ -20,6 +24,8 @@ class Tile{
 
         void cross();
         void land_on();
+
+        virtual void Action(GameContext* context) = 0;
     private:
         std::string fixName(std::string);
         

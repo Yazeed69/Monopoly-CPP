@@ -12,6 +12,11 @@ Tile::Tile(std::string color, std::string name, std::string abbreviation, std::s
     this->crossed = 0;
 }
 
+
+std::string Tile::get_name(){
+    return name;
+}
+
 std::string Tile::get_color(){
     return color;
 }

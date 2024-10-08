@@ -20,7 +20,7 @@ class Board{
         int roll_dies();
 
         // control pawns on board
-        void move_pawn(Player* player, int n);
+        Tile* move_pawn(Player* player, int n);
         void step_pawn(Player* player);
     private:
         Dice* dies;

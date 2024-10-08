@@ -7,3 +7,7 @@ RailroadTile::RailroadTile(std::string color, std::string name, std::string abbr
     this->rent = 20;
     this->mortgage = mortgage;
 }
+
+void RailroadTile::Action(GameContext* context){
+    
+}
