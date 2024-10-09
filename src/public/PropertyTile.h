@@ -7,6 +7,7 @@
 class PropertyTile : public Tile{
     public:
         PropertyTile(std::string color, std::string name, std::string abbreviation, std::string description, int purchase_price, int house_price, int* rent, int mortgage);
+        Player* get_owner();
         int get_purchase_price();
         int get_house_price();
         int get_rent();

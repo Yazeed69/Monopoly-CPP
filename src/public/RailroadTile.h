@@ -7,6 +7,10 @@
 class RailroadTile : public Tile {
     public:
         RailroadTile(std::string color, std::string name, std::string abbreviation, std::string description, int purchase_price, int mortgage);
+        Player* get_owner();
+        int get_purchase_price();
+        int get_rent();
+        int get_mortgage();
         void Action (GameContext* context) override;
     private:
         Player* owner;

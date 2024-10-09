@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include "ConsoleMaster.h"
 #include "Colors.h"
 
 class GameContext;

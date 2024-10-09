@@ -18,7 +18,6 @@ class Board{
         void update_board();
         void print_board();
         int roll_dies();
-
         // control pawns on board
         Tile* move_pawn(Player* player, int n);
         void step_pawn(Player* player);

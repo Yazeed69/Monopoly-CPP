@@ -7,7 +7,7 @@ Game::Game(bool debug = 0){
     this->board = new Board(players);
     randomize_players_order();
     current_player = players[turns];
-    this->context = new GameContext(this->board);
+    this->context = new GameContext(this->board, this->players);
     this->context->update_context(current_player);
 }
 

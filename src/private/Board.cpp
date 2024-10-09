@@ -38,7 +38,7 @@ void Board::update_board(){
 "   " +  tiles[16]->get_path()+ " " +  tiles[16]->get_abbreviation()+ "                   " + std::to_string(dies[0].get_rolled()) + " " + "C                    " + tiles[34]->get_abbreviation()+ " " +  tiles[34]->get_path()+ "\t\t$" + std::to_string(players[1]->get_balance()) + "\n"+
 "   " +  tiles[15]->get_path()+ " " +  tiles[15]->get_abbreviation()+ "                   ?" + " " + std::to_string(dies[1].get_rolled()) + "                    " + tiles[35]->get_abbreviation()+ " " +  tiles[35]->get_path()+ "\n"+
 "   " +  tiles[14]->get_path()+ " " +  tiles[14]->get_abbreviation()+ "                                          " +  tiles[36]->get_abbreviation()+ " " +  tiles[36]->get_path()+ "\t\t" + players[2]->get_name() + " (" + players[2]->get_pawn() + ")\n"+
-"   " +  tiles[13]->get_path()+ " " +  tiles[13]->get_abbreviation()+ "                                          " +  tiles[37]->get_abbreviation()+ " " +  tiles[37]->get_path()+ "\t\t$" + std::to_string(players[1]->get_balance()) + "\n"+
+"   " +  tiles[13]->get_path()+ " " +  tiles[13]->get_abbreviation()+ "                                          " +  tiles[37]->get_abbreviation()+ " " +  tiles[37]->get_path()+ "\t\t$" + std::to_string(players[2]->get_balance()) + "\n"+
 "   " +  tiles[12]->get_path()+ " " +  tiles[12]->get_abbreviation()+ "                                          " +  tiles[38]->get_abbreviation()+ " " +  tiles[38]->get_path()+ "\n"+
 "   " +  tiles[11]->get_path()+ " " +  tiles[11]->get_abbreviation()+ "                                          " +  tiles[39]->get_abbreviation()+ " " +  tiles[39]->get_path()+ "\t\t" + players[3]->get_name() + " (" + players[3]->get_pawn() + ")\n"+
 "        " +  tiles[10]->get_abbreviation()+ "    " +  tiles[9]->get_abbreviation()+ "  " +  tiles[8]->get_abbreviation()+ "  " +  tiles[7]->get_abbreviation()+ "  " +  tiles[6]->get_abbreviation()+ "  " +  tiles[5]->get_abbreviation()+ "  " +  tiles[4]->get_abbreviation()+ "  " +  tiles[3]->get_abbreviation()+ "  " +  tiles[2]->get_abbreviation()+ "  " +  tiles[1]->get_abbreviation()+ "    " +  tiles[0]->get_abbreviation()+ "     \t\t$" + std::to_string(players[3]->get_balance()) + "\n"+
@@ -182,7 +182,6 @@ int Board::roll_dies(){
     dies[1].roll();
     return dies[0].get_rolled() + dies[1].get_rolled(); 
 }
-
 
 Tile* Board::move_pawn(Player* player, int n){
     auto it = player_locations.find(player);
