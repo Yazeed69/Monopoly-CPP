@@ -18,12 +18,15 @@ class Board{
         void update_board();
         void print_board();
         int roll_dies();
+        void clear_player(Player* player);
         // control pawns on board
         Tile* move_pawn(Player* player, int n);
         void step_pawn(Player* player);
     private:
+        void remove_player(Player* player);
         Dice* dies;
         Player** players;
+        int players_size;
         Tile** tiles;
         std::string board;
         std::string debug_board;

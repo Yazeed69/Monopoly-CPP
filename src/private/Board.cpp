@@ -1,4 +1,6 @@
 #include "Board.h"
+#include <algorithm>
+
 
 Board::Board(Player** players){
     this->players = players;
@@ -181,6 +183,47 @@ int Board::roll_dies(){
     dies[0].roll();
     dies[1].roll();
     return dies[0].get_rolled() + dies[1].get_rolled(); 
+}
+
+void Board::clear_player(Player* player){
+    for (int i = 0; i < player->get_assets().size(); i++){
+        player->get_assets()[i]->Clear();
+    }
+    remove_player(player);
+}
+
+// Player removal changes the indices used to render the board.
+
+void Board::remove_player(Player* player){
+    int index = -1;
+    for (int i = 0; i < players_size; i++){
+        if (players[i] == player){
+            index = i;
+            break;
+        }
+    }
+
+    if (index == -1){
+        std::cout << "Player not found" << std::endl;
+        return;
+    }
+
+    for (int i = index; i < players_size - 1; i++){
+        players[i] = players[i+1];
+    }
+
+    Player** new_players = new Player*[players_size - 1];
+    for (int i = 0; i < players_size - 1; i++){
+        new_players[i] = players[i];
+    }
+
+    delete player;
+    player = nullptr;
+
+    delete [] players;
+    players = new_players;
+
+    players_size--;
 }
 
 Tile* Board::move_pawn(Player* player, int n){

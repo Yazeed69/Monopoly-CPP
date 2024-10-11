@@ -9,3 +9,7 @@ JailTile::JailTile(std::string color, std::string name, std::string abbreviation
 void JailTile::Action(GameContext* context){
     
 }
+
+void JailTile::Clear(){
+    
+}

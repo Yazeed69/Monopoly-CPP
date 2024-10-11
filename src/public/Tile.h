@@ -27,6 +27,7 @@ class Tile{
         void land_on();
 
         virtual void Action(GameContext* context) = 0;
+        virtual void Clear() = 0;
     private:
         std::string fixName(std::string);
         

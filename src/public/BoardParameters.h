@@ -4,6 +4,7 @@
 const int GO_REWARD = 200;
 const int TAX_CHARGE = 200;
 const int RAILROAD_iRENT = 20;
+const int UTILITY_iRENT = 4;
 const int MAX_PROPERTY = 22;
 const int MAX_RAILROAD = 4;
 const int MAX_CHEST = 3;

@@ -15,6 +15,10 @@ Player *PropertyTile::get_owner(){
     return owner;
 }
 
+void PropertyTile::set_owner(Player* player = nullptr){
+    this->owner = player;
+}
+
 int PropertyTile::get_purchase_price(){
     return purchase_price;
 }
@@ -44,7 +48,12 @@ void PropertyTile::Action(GameContext* context){
             case 1:
                 if (context->get_player()->get_balance() >= this->get_purchase_price()){
                     context->get_player()->set_balance(context->get_player()->get_balance() - this->get_purchase_price());
-                    owner = context->get_player();
+                    context->get_player()->add_asset(this);
+                    set_owner(context->get_player());
+                } else {
+                    std::cout << "You don't have enough funds to purchase " << this->get_name() << "..." << std::endl;
+                    std::cout << "1. Continue" << std::endl;
+                    std::cin >> option;
                 }
                 valid = 1;
             break;
@@ -59,6 +68,19 @@ void PropertyTile::Action(GameContext* context){
                     std::cout << "1. Accept     2. Decline" << std::endl;
             }
         }
+    } else if (this->get_owner() == context->get_player()) {
+        std::cout << "This is your property" << std::endl;
+        std::cout << "1. Continue" << std::endl;
+        std::cin >> option;
+        switch (option){
+            case 1:
+                valid = 1;
+            default:
+                clear_console();
+                context->get_board();
+                std::cout << "This is your property" << std::endl;
+                std::cout << "1. Continue" << std::endl;
+        }
     } else {
         std::cout << this->get_owner()->get_name() << " Owns " << this->get_name() << ", Pay $" << this->get_rent() << std::endl;
         std::cout << "1. Pay Rent" << std::endl;
@@ -69,6 +91,8 @@ void PropertyTile::Action(GameContext* context){
                     if (context->get_player()->get_balance() >= this->get_rent()){
                         context->get_player()->set_balance(context->get_player()->get_balance() - this->get_rent());
                         this->get_owner()->set_balance(this->get_owner()->get_balance() + this->get_rent());
+                    } else {
+                        context->get_board()->clear_player(context->get_player());
                     }
                     valid = 1;
                 break;
@@ -80,4 +104,9 @@ void PropertyTile::Action(GameContext* context){
             }
         }
     }
+}
+
+
+void PropertyTile::Clear(){
+    set_owner();
 }

@@ -8,3 +8,7 @@ HybridTile::HybridTile(std::string color, std::string name, std::string abbrevia
 void HybridTile::Action(GameContext* context){
     
 }
+
+void HybridTile::Clear(){
+    
+}

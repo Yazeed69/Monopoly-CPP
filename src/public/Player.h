@@ -2,6 +2,9 @@
 #define PLAYER_H
 
 #include <string>
+#include <vector>
+
+class Tile;
 
 class Player{
     public:
@@ -17,11 +20,18 @@ class Player{
         void set_balance(int balance);
         void set_roll(int roll);
 
+        std::vector<Tile*> get_assets();
+        void add_asset(Tile* asset);
+        void remove_asset(Tile* asset);
+        void remove_assets();
+
+
         static bool comparePlayersByRoll(const Player* a, const Player* b) {
             return a->get_roll() > b->get_roll();
         }
 
     private:
+        std::vector<Tile*> assets;
         std::string name;
         char pawn;
         int balance;

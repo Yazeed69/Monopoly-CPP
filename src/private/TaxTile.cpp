@@ -21,13 +21,21 @@ void TaxTile::Action(GameContext* context){
             case 1:
                 if (context->get_player()->get_balance() >= this->get_tax_charge()){
                     context->get_player()->set_balance(context->get_player()->get_balance() - this->get_tax_charge());
+                } else {
+                    // if player doesn't have money to pay taxes (bankrupt)
+                    context->get_board()->clear_player(context->get_player());
                 }
                 valid = 1;
             break;
             default:
                 clear_console();
+                context->get_board()->print_board();
                 std::cout << "You have to pay $" << this->get_tax_charge() << " in taxes!!" << std::endl;
                 std::cout << "1. Pay Taxes" << std::endl;
         }
     }
+}
+
+void TaxTile::Clear(){
+    
 }

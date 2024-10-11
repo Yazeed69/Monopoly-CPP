@@ -8,6 +8,7 @@ class TaxTile : public Tile {
         TaxTile(std::string color, std::string name, std::string abbreviation, std::string description, int tax_charge);
         int get_tax_charge();
         void Action (GameContext* context) override;
+        void Clear() override;
     private:
         int tax_charge;
 };
