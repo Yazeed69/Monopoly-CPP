@@ -14,14 +14,18 @@
 class Board{
     public:
         Board(Player** players);
-        void create_board();
         void update_board();
         void print_board();
         int roll_dies();
+        bool rolled_double();
         void clear_player(Player* player);
+        HybridTile* get_jail_tile();
         // control pawns on board
-        Tile* move_pawn(Player* player, int n);
+        Tile* move_pawn(Player* player, int n, bool& reward);
         void step_pawn(Player* player);
+        void remove_pawn(Player* player);
+        void place_pawn(Player* player);
+        std::unordered_map<Player*, int>& get_player_locations();
     private:
         void remove_player(Player* player);
         Dice* dies;

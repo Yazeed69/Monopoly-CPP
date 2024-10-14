@@ -14,8 +14,10 @@ class Game{
         Board* get_board();
         Tile* get_tile();
         void roll_dice();
+        void move_player();
         void end_turn();
         GameContext* get_context();
+        void reward_player(int reward, Player* player);
     private:
         int turns;
         void init_players(bool debug);

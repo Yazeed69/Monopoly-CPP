@@ -24,6 +24,7 @@ void TaxTile::Action(GameContext* context){
                 } else {
                     // if player doesn't have money to pay taxes (bankrupt)
                     context->get_board()->clear_player(context->get_player());
+                    this->exitPath(context->get_player()->get_pawn());
                 }
                 valid = 1;
             break;

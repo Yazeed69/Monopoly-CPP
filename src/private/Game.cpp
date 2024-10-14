@@ -9,6 +9,7 @@ Game::Game(bool debug = 0){
     current_player = players[turns];
     this->context = new GameContext(this->board, this->players);
     this->context->update_context(current_player);
+    this->context->ref_jail_tile(this->board->get_jail_tile());
 }
 
 Player** Game::get_players(){
@@ -31,16 +32,26 @@ GameContext* Game::get_context(){
     return context;
 }
 
+void Game::reward_player(int reward, Player *player){
+    player->set_balance(player->get_balance() + reward);
+}
+
 // roll dice, assign player the roll # they got, move the player pawn.
 void Game::roll_dice(){
     int r = board->roll_dies();
     current_player->set_roll(r);
-    //move current player
-    current_tile = board->move_pawn(current_player, r);
+}
+
+void Game::move_player(){
+    bool reward;
+    current_tile = board->move_pawn(current_player, current_player->get_roll(), reward);
+    if (reward){
+        reward_player(200, context->get_player());
+    }
 }
 
 void Game::end_turn(){
-    current_player = players[turns++%4];
+    current_player = players[++turns%4];
     context->update_context(current_player);
 }
 

@@ -77,6 +77,8 @@ void UtilityTile::Action(GameContext* context){
                         this->get_owner()->set_balance(this->get_owner()->get_balance() + rent);
                     } else {
                         context->get_board()->clear_player(context->get_player());
+                        this->exitPath(context->get_player()->get_pawn());
+                        this->set_owner();
                     }
                     valid = 1;
                 break;
@@ -91,5 +93,5 @@ void UtilityTile::Action(GameContext* context){
 }
 
 void UtilityTile::Clear(){
-    set_owner();
+    set_owner(nullptr);
 }

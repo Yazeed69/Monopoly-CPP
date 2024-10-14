@@ -81,6 +81,7 @@ void RailroadTile::Action(GameContext* context){
                         this->get_owner()->set_balance(this->get_owner()->get_balance() + this->get_rent());
                     } else {
                         context->get_board()->clear_player(context->get_player());
+                        this->exitPath(context->get_player()->get_pawn());
                     }
                     valid = 1;
                 break;
@@ -95,5 +96,5 @@ void RailroadTile::Action(GameContext* context){
 }
 
 void RailroadTile::Clear(){
-    set_owner();
+    set_owner(nullptr);
 }

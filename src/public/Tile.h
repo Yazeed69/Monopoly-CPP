@@ -15,13 +15,18 @@ class Tile{
         std::string get_color();
         std::string get_name();
         std::string get_description();
-        std::string get_abbreviation();
+        virtual std::string get_abbreviation();
+        void set_abbreviation(std::string abbreviation);
 
         std::string get_path();
         std::string get_dpath();
+        std::string get_houses();
 
         void enterPath(char pawn);
         void exitPath(char pawn);
+
+        void build_house();
+        int get_num_of_houses();
 
         void cross();
         void land_on();
@@ -40,6 +45,9 @@ class Tile{
         std::string path; 
         // board's debug path - shows ....
         std::string dpath;
+
+        std::string houses;
+        int num_of_houses;
 
         // metrics
         int landed_on;
