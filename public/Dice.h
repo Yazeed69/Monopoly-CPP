@@ -1,17 +1,19 @@
 #ifndef DICE_H
-#define DICE_H
+#define DICE
 
 #include <random>
 #include <chrono>
 
-class Dice{
+class Dice {
     public:
         Dice();
-        int get_rolled();
+        
+        unsigned char get_rolled() const;
         void roll();
+
     private:
-        int faces; // number of faces
-        int rolled; // rolled value
+        unsigned char faces;
+        unsigned char rolled;
         std::default_random_engine engine;
 };
 
