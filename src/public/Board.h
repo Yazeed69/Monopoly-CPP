@@ -2,23 +2,26 @@
 #define BOARD_H
 
 #include <unordered_map>
+#include <fstream>
 
-#include "Tile.h"
 
 class Player;
+class Tile;
 
 class Board {
     public:
         Board();
 
-        Tile* get_tile(unsigned char i);
+        Tile* get_tile(unsigned char i) const;
 
+        void place_pawn();
         void step_pawn(unsigned char i);
         void move_pawn();
         void remove_pawn();
-        void place_pawn();
+        
 
     private:
+        void create_tiles();
         Tile** tiles;
         std::unordered_map<Player*, int> players_locations;
 };

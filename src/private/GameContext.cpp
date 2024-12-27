@@ -1,17 +1,25 @@
 #include "GameContext.h"
 
+#include "Player.h"
+#include "Board.h"
+#include "Dice.h"
+
 
 GameContext::GameContext() {
-    players = new Player*[4];
     board = new Board();
+    players = new Player*[4];
     dies = new Dice*[2];
+}
+
+Player **GameContext::get_players() const {
+    return nullptr;
 }
 
 Board* GameContext::get_board() const {
     return board;
 }
 
-Dice* GameContext::get_die(unsigned char i) {
+Dice* GameContext::get_die(unsigned char i) const {
     return dies[i];
 }
 

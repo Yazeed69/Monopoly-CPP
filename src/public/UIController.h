@@ -12,8 +12,8 @@ class UIController {
         UIController(GameContext* context);
         
         void clear_console();
-        
         void print_board();
+
         std::string get_path(unsigned char i);
         std::string get_houses(unsigned char i);
         std::string get_abbreviation(unsigned char i);
@@ -27,6 +27,8 @@ class UIController {
     private:
         GameContext* context;
         std::ostringstream board;
+        std::ostringstream prompt_stream;
+        std::ostringstream reaction_stream;
 };
 
 #endif

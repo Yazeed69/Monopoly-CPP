@@ -1,17 +1,18 @@
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
 
-#include "Player.h"
-#include "Board.h"
-#include "Dice.h"
+class Player;
+class Board;
+class Dice;
 
 class GameContext {
     public:
         GameContext();
-        
-        Board* get_board() const;
+
         Player** get_players() const;
-        Dice* get_die(unsigned char i);
+        Board* get_board() const;
+        Dice* get_die(unsigned char i) const;
+
         void roll_dice(Player* player);
 
     private:

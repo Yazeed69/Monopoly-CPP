@@ -3,12 +3,15 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <sstream>
 
 class Tile;
 
 class Player {
     public:
         Player();
+        Player(const std::string name, const char pawn, const int balance);
         Player(const Player& other);
         Player& operator=(const Player& other);
         Player(Player&& other) noexcept;
@@ -21,7 +24,10 @@ class Player {
 
         void set_name(const std::string name);
         void set_pawn(const char pawn);
+
         void set_balance(const int balance);
+        void add_balance(const int balance);
+        bool withdraw_balance(const int balance);
 
         std::vector<Tile*> get_assets() const;
         bool get_in_jail() const;

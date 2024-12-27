@@ -6,6 +6,10 @@ UIController::UIController(GameContext* context) {
     this->context = context;
 }
 
+void UIController::clear_console() {
+    std::cout << "\033[2J\033[1;1H";
+}
+
 void UIController::print_board() {
     board << "       " << get_path(20) << "  " << get_path(21) << get_path(22) << get_path(23) << get_path(24) << get_path(25) << get_path(26) << get_path(27) << get_path(28) << get_path(29) << "  " << get_path(30) << "    \n"
           << "        " << get_abbreviation(20) << "    " << get_abbreviation(21) << "  " << get_abbreviation(22) << "  " << get_abbreviation(23) << "  " << get_abbreviation(24) << "  " << get_abbreviation(25) << "  " << get_abbreviation(26) << "  " << get_abbreviation(27) << "  " << get_abbreviation(28) << "  " << get_abbreviation(29) << "    " << get_abbreviation(30) << "     \t\t" << get_player_name(0) << "\n"
@@ -49,5 +53,15 @@ std::string UIController::get_player_assets(unsigned char i){
 }
 
 std::string UIController::get_dice_roll(unsigned char i){
-    context->get_die(i)->get_rolled();
+    std::ostringstream oss;
+    oss << context->get_die(i)->get_rolled();
+    return oss.str();
+}
+
+void UIController::prompt(std::string message, std::string options, unsigned char num_of_options){
+    prompt_stream << message << std::endl << options << std::endl;
+}
+
+void UIController::reaction(std::string message){
+    reaction_stream << message << std::endl;
 }

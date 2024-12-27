@@ -7,6 +7,7 @@
 class GameContext;
 class Tile;
 class Dice;
+class Player;
 
 class Game {
     public:

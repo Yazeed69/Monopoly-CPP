@@ -1,0 +1,51 @@
+#include "Property.h"
+#include "Player.h"
+
+
+Property::Property() {
+    owner = nullptr;
+    color_set = "";
+    purchase_price = 0;
+    mortgage_value = 0;
+    unmortgage_value = 0;  
+}
+
+Property::Property(const std::string name, const std::string abbreviation, const std::string color_set, const std::string desc, const int purchase_price, const int mortgage_value, const int unmortgage_value) : Tile(name, abbreviation, desc) {
+    owner = nullptr;
+    this->color_set = color_set;
+    this->purchase_price = purchase_price;
+    this->mortgage_value = mortgage_value;
+    this->unmortgage_value = unmortgage_value;
+}
+
+Player* Property::get_owner() const {
+    return owner;
+}
+
+std::string Property::get_color_set() const {
+    return color_set;
+}
+
+int Property::get_purchase_price() const {
+    return purchase_price;
+}
+
+int Property::get_mortgage_value() const {
+    return mortgage_value;
+}
+
+int Property::get_unmortgage_value() const {
+    return unmortgage_value;
+}
+
+void Property::set_owner(Player* owner) {
+    this->owner = owner;
+}
+
+void Property::set_color_set(const std::string color_set) {
+    this->color_set = color_set;
+}
+
+void Property::set_purchase_price(const int purchase_price) {
+    this->purchase_price = purchase_price;
+}
