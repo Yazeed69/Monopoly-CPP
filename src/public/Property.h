@@ -5,6 +5,7 @@
 
 class Player;
 
+
 class Property : public Tile {
     public:
         Property();

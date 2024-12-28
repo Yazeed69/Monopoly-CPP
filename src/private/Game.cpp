@@ -1,8 +1,5 @@
 #include "Game.h"
-#include "GameContext.h"
-#include "Player.h"
-#include "Dice.h"
-#include "Tile.h"
+
 
 Game::Game() {
     this->context = new GameContext();

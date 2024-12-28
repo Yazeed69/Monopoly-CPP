@@ -1,18 +1,25 @@
 #include "GameContext.h"
 
-#include "Player.h"
-#include "Board.h"
-#include "Dice.h"
-
-
 GameContext::GameContext() {
     board = new Board();
-    players = new Player*[4];
-    dies = new Dice*[2];
+    players = std::vector<Player*>(4);
+    for (int i = 0; i < 4; i++) {
+        players[i] = new Player();
+    }
+    dies = {new Dice(), new Dice()};
 }
 
-Player **GameContext::get_players() const {
-    return nullptr;
+GameContext::~GameContext(){
+    delete board;
+    for (int i = 0; i < 4; i++) {
+        delete players[i];
+    }
+    delete dies[0];
+    delete dies[1];
+}
+
+std::vector<Player*> GameContext::get_players() const {
+    return players;
 }
 
 Board* GameContext::get_board() const {

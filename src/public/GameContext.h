@@ -1,15 +1,19 @@
 #ifndef GAME_CONTEXT_H
 #define GAME_CONTEXT_H
 
-class Player;
-class Board;
-class Dice;
+#include <vector>
+#include <array>
+
+#include "Board.h"
+#include "Player.h"
+#include "Dice.h"
 
 class GameContext {
     public:
         GameContext();
+        ~GameContext();
 
-        Player** get_players() const;
+        std::vector<Player*> get_players() const;
         Board* get_board() const;
         Dice* get_die(unsigned char i) const;
 
@@ -17,8 +21,8 @@ class GameContext {
 
     private:
         Board* board;
-        Player** players;
-        Dice** dies;
+        std::vector<Player*> players;
+        std::array<Dice*, 2> dies;
 };
 
 #endif

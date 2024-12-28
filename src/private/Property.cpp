@@ -1,8 +1,7 @@
 #include "Property.h"
 #include "Player.h"
 
-
-Property::Property() {
+Property::Property() : Tile() {
     owner = nullptr;
     color_set = "";
     purchase_price = 0;

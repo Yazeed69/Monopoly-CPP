@@ -4,10 +4,8 @@
 #include <random>
 #include <chrono>
 
-class GameContext;
-class Tile;
-class Dice;
-class Player;
+#include "GameContext.h"
+
 
 class Game {
     public:
@@ -20,8 +18,6 @@ class Game {
 
     private:
         GameContext* context;
-        Player* player;
-        Tile* tile;
 };
 
 #endif

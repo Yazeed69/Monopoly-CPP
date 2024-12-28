@@ -3,16 +3,18 @@
 
 #include <unordered_map>
 #include <fstream>
+#include <vector>
 
+#include "Tile.h"
 
-class Player;
-class Tile;
+class Player; 
 
 class Board {
     public:
         Board();
 
         Tile* get_tile(unsigned char i) const;
+
 
         void place_pawn();
         void step_pawn(unsigned char i);
@@ -22,7 +24,7 @@ class Board {
 
     private:
         void create_tiles();
-        Tile** tiles;
+        std::vector<Tile*> tiles;
         std::unordered_map<Player*, int> players_locations;
 };
 

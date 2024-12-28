@@ -20,8 +20,6 @@ class Tile {
         void enter_path(char pawn);
         void exit_path(char pawn);
 
-        virtual void Action() = 0;
-
     private:
         std::string name;
         std::string abbreviation;

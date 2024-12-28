@@ -1,6 +1,5 @@
 #include "UIController.h"
 
-#include "GameContext.h"
 
 UIController::UIController(GameContext* context) {
     this->context = context;

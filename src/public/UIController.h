@@ -5,7 +5,7 @@
 #include <string>
 #include <sstream>
 
-class GameContext;
+#include "GameContext.h"
 
 class UIController {
     public:
