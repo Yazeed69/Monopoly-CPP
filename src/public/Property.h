@@ -9,7 +9,7 @@ class Player;
 class Property : public Tile {
     public:
         Property();
-        Property(const std::string name, const std::string abbreviation, const std::string color_set, const std::string desc, const int purchase_price, const int mortgage_value, const int unmortgage_value);
+        Property(const std::string& name, const std::string& abbreviation, const std::string& color_set, const std::string& desc, const int purchase_price, const int mortgage_value, const int unmortgage_value, const std::string& UI_color);
         Player* get_owner() const;
         std::string get_color_set() const;
         int get_purchase_price() const;
@@ -17,8 +17,10 @@ class Property : public Tile {
         int get_unmortgage_value() const;
 
         void set_owner(Player* owner);
-        void set_color_set(const std::string color_set);
+        void set_color_set(const std::string& color_set);
         void set_purchase_price(const int purchase_price);
+
+        
         
     private:
         Player* owner;

@@ -9,7 +9,7 @@ Property::Property() : Tile() {
     unmortgage_value = 0;  
 }
 
-Property::Property(const std::string name, const std::string abbreviation, const std::string color_set, const std::string desc, const int purchase_price, const int mortgage_value, const int unmortgage_value) : Tile(name, abbreviation, desc) {
+Property::Property(const std::string& name, const std::string& abbreviation, const std::string& color_set, const std::string& desc, const int purchase_price, const int mortgage_value, const int unmortgage_value, const std::string& UI_color) : Tile(name, abbreviation, desc, UI_color) {
     owner = nullptr;
     this->color_set = color_set;
     this->purchase_price = purchase_price;
@@ -41,7 +41,7 @@ void Property::set_owner(Player* owner) {
     this->owner = owner;
 }
 
-void Property::set_color_set(const std::string color_set) {
+void Property::set_color_set(const std::string& color_set) {
     this->color_set = color_set;
 }
 

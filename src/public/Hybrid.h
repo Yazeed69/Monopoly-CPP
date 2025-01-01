@@ -6,10 +6,12 @@
 class Hybrid : public Tile {
     public:
         Hybrid();
-        Hybrid(const std::string name, const std::string abbreviation, const std::string desc);
+        Hybrid(const std::string& name, const std::string& abbreviation, const std::string& desc, const std::string& UI_color);
         
         void send_to_jail(char pawn);
         void release_from_jail(char pawn);
+
+        Tile_State Action() override;
 
     private:
         void update_jail();

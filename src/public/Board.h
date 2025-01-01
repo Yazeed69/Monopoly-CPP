@@ -1,31 +1,43 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-#include <unordered_map>
 #include <fstream>
-#include <vector>
+#include <unordered_map>
+
 
 #include "Tile.h"
-
-class Player; 
+#include "Street.h"
+#include "Railroad.h"
+#include "Draw.h"
+#include "Utility.h"
+#include "Tax.h"
+#include "GoToJail.h"
+#include "Hybrid.h"
+#include "FreeParking.h"
+#include "GoToJail.h"
+#include "Go.h"
 
 class Board {
     public:
         Board();
 
-        Tile* get_tile(unsigned char i) const;
+        Tile* get_tile(unsigned int i) const;
+        Tile** get_tiles() const;
+        std::vector<Street*> get_color_set_assets(const std::string& color) const;
 
+        void read_board();
 
-        void place_pawn();
-        void step_pawn(unsigned char i);
-        void move_pawn();
-        void remove_pawn();
+        void place_pawn(unsigned int i, char pawn);
+        void step_pawn(unsigned int i, char pawn);
+        void move_pawn(unsigned int i, char pawn);
+        void remove_pawn(unsigned int i, char pawn);
         
 
     private:
-        void create_tiles();
-        std::vector<Tile*> tiles;
-        std::unordered_map<Player*, int> players_locations;
+        std::string clean_name(const std::string& input) const;
+        Tile** tiles;
+        std::unordered_map<std::string, std::vector<Street*>> color_sets;
+
 };
 
 #endif

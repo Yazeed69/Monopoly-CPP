@@ -1,6 +1,6 @@
 #include "Player.h"
-#include "Tile.h"
-
+#include "Property.h"
+#include "Bookkeeper.h"
 
 int Player::active_players = 0;
 
@@ -11,15 +11,25 @@ Player::Player() {
     balance = 0;
     in_jail = false;
     roll = 0;
+    assets = std::vector<Tile*>();
+    last_paid_rent = 0;
+    last_tax_paid = 0;
+    last_roll = 0;
+    rolled_double = false;
 }
 
-Player::Player(const std::string name, const char pawn, const int balance) {
+Player::Player(const std::string& name, const char pawn, const int balance) {
     active_players++;
     this->name = name;
     this->pawn = pawn;
     this->balance = balance;
     in_jail = false;
     roll = 0;
+    assets = std::vector<Tile*>();
+    last_paid_rent = 0;
+    last_tax_paid = 0;
+    last_roll = 0;
+    rolled_double = false;
 }
 
 Player::Player(const Player& other) {
@@ -76,7 +86,7 @@ int Player::get_balance() const {
     return balance;
 }
 
-void Player::set_name(const std::string name) {
+void Player::set_name(const std::string& name) {
     this->name = name;
 }
 
@@ -108,7 +118,7 @@ bool Player::get_in_jail() const {
     return in_jail;
 }
 
-unsigned char Player::get_roll() const {
+unsigned int Player::get_roll() const {
     return roll;
 }
 
@@ -116,12 +126,14 @@ void Player::set_in_jail(const bool in_jail) {
     this->in_jail = in_jail;
 }
 
-void Player::set_roll(const unsigned char roll) {
+void Player::set_roll(const unsigned int roll) {
+    last_roll = this->roll;
     this->roll = roll;
 }
 
-void Player::add_asset(const Tile* asset) {
-    assets.push_back(const_cast<Tile*>(asset));
+void Player::add_asset(Tile* asset) {
+    bookkeeper->add_property(dynamic_cast<Property*>(asset)->get_color_set());
+    assets.push_back(asset);
 }
 
 void Player::remove_asset(const Tile* asset) {
@@ -138,6 +150,39 @@ std::string Player::assets_string() const {
         oss << asset->get_abbreviation() << " ";
     }
     return oss.str();
+}
+
+bool Player::get_rolled_double() const {
+    return rolled_double;
+}
+
+void Player::set_rolled_double(const bool rolled_double) {
+    this->rolled_double = rolled_double;
+}
+
+unsigned int Player::get_last_paid_rent() const {
+    return last_paid_rent;
+}
+
+unsigned int Player::get_last_tax_paid() const {
+    return last_tax_paid;
+}
+
+unsigned int Player::get_last_roll() const {
+    return last_roll;
+}
+
+void Player::set_last_paid_rent(const unsigned int last_paid_rent)
+{
+    this->last_paid_rent = last_paid_rent;
+}
+
+void Player::set_last_tax_paid(const unsigned int last_tax_paid) {
+    this->last_tax_paid = last_tax_paid;
+}
+
+void Player::set_last_roll(const unsigned int last_roll) {
+    this->last_roll = last_roll;
 }
 
 int Player::get_active_players() {

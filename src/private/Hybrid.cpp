@@ -5,7 +5,7 @@ Hybrid::Hybrid() {
     players_in_jail = 0;
 }
 
-Hybrid::Hybrid(const std::string name, const std::string abbreviation, const std::string desc) : Tile(name, abbreviation, desc) {
+Hybrid::Hybrid(const std::string& name, const std::string& abbreviation, const std::string& desc, const std::string& UI_color) : Tile(name, abbreviation, desc, UI_color) {
     players_in_jail = 0;
 }
 
@@ -28,4 +28,8 @@ void Hybrid::release_from_jail(char pawn) {
 void Hybrid::update_jail(){
     std::string gap(max_players_in_jail - players_in_jail, ' ');
     set_abbreviation(gap + "{" + pawns_in_jail + "}");
+}
+
+Tile_State Hybrid::Action() {
+    return Tile_State::HYBRID;
 }

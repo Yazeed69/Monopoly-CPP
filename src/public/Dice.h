@@ -8,12 +8,12 @@ class Dice {
     public:
         Dice();
         
-        unsigned char get_rolled() const;
+       unsigned int get_rolled() const;
         void roll();
 
     private:
-        unsigned char faces;
-        unsigned char rolled;
+        unsigned int faces;
+        unsigned int rolled;
         std::default_random_engine engine;
 };
 
