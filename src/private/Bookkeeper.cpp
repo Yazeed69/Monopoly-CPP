@@ -1,5 +1,5 @@
 #include "Bookkeeper.h"
-
+#include <iostream>
 
 Bookkeeper::Bookkeeper() {
     max_properties = {
@@ -26,22 +26,40 @@ Bookkeeper::Bookkeeper() {
         {"Railroad", 0},
         {"Utility", 0}
     };
+    color_sets = {
+        "Brown",
+        "Light Blue",
+        "Pink",
+        "Orange",
+        "Red",
+        "Yellow",
+        "Green",
+        "Dark Blue"
+    };
+    special_sets = {
+        "Railroad",
+        "Utility"
+    };
 }
 
-void Bookkeeper::add_property(std::string color) {
+void Bookkeeper::add_property(const std::string& color) {
     properties[color]++;
 }
 
-void Bookkeeper::remove_property(std::string color) {
+void Bookkeeper::remove_property(const std::string& color) {
     properties[color]--;
 }
 
 std::vector<std::string> Bookkeeper::full_sets() const {
     std::vector<std::string> full_sets;
-    for (auto& [color, count] : properties) {
-        if (count == max_properties.at(color)) {
+    for (const std::string& color : color_sets) {
+        if (properties.at(color) == max_properties.at(color)) {
             full_sets.push_back(color);
         }
     }
     return full_sets;
+}
+
+bool Bookkeeper::is_full_set(const std::string &color) const {
+    return properties.at(color) == max_properties.at(color);
 }

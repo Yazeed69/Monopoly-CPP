@@ -12,6 +12,7 @@ class FreeParking : public Tile {
         int peek_pot() const;
 
         Tile_State Action() override;
+        Tile_State Action(Player* player) override;
 
     private:
         bool using_pot;

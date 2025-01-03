@@ -12,6 +12,7 @@ class Hybrid : public Tile {
         void release_from_jail(char pawn);
 
         Tile_State Action() override;
+        Tile_State Action(Player* player) override;
 
     private:
         void update_jail();

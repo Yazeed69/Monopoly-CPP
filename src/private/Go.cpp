@@ -11,3 +11,7 @@ Go::Go(const std::string& name, const std::string& abbreviation, const std::stri
 Tile_State Go::Action() {
     return Tile_State::GO;
 }
+
+Tile_State Go::Action(Player* player) {
+    return Tile_State::GO;
+}

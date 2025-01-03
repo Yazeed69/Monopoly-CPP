@@ -25,11 +25,21 @@ enum class Tile_State {
     GO
 };
 
+enum class Manage_Assets_State {
+    BUILD_SUCCESS,
+    BUILD_FAIL_NO_MONEY,
+    BUILD_FAIL_NOT_EQUAL_BUILDINGS,
+    BUILD_FAIL_MAX_BUILDINGS,
+    NULL_STATE
+};
+
 
 enum class Game_State {
     PASSED_GO_REWARD,
     LANDED_ON_GO_REWARD,
-    NO_REWARD
+    NO_REWARD,
+    MANAGE_ASSETS,
+    RESET_STATE
 };
 
 // after the player reaction/action to the tile the player will get a end turn state where they are told what happened : you bought property {continue} and swapped to next turn etc...

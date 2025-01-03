@@ -11,6 +11,7 @@ class Tax : public Tile {
         unsigned int get_tax() const;
 
         Tile_State Action() override;
+        Tile_State Action(Player* player) override;
     private:
         unsigned int tax;
 };

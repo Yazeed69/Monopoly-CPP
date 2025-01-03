@@ -8,7 +8,8 @@ GameContext* Game::get_context() const {
     return context;
 }
 
-void Game::process_turn(State state, Game_State& game_state, unsigned char option) {
+void Game::process_turn(State state, Game_State& game_state, unsigned int option, bool& valid_option) {
+    std::vector<std::string> full_sets;
     switch (state) {
         case State::NORMAL:
             switch (option) {
@@ -18,8 +19,10 @@ void Game::process_turn(State state, Game_State& game_state, unsigned char optio
                     if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
                         context->get_current_player()->add_balance(200);
                     }
+                    valid_option = true;
                     break;
                 case 2:
+                    game_state = Game_State::MANAGE_ASSETS;
                     break;
                 case 3:
                     break;
@@ -51,8 +54,37 @@ void Game::process_turn(State state, Game_State& game_state, unsigned char optio
     }
 }
 
+void Game::process_manage_assets(Game_State& state, Manage_Assets_State& manage_asset_state, unsigned int option, std::vector<std::string>& full_sets, std::vector<std::string>& prices) {
+    if (full_sets.size() == 0){
+        manage_asset_state = Manage_Assets_State::NULL_STATE;
+        state = Game_State::NO_REWARD;
+        return;
+    }
+    if (option > full_sets.size()){
+        manage_asset_state = Manage_Assets_State::NULL_STATE;
+        state = Game_State::NO_REWARD;
+        return;
+    }
+    full_sets[option - 1];
+    if (context->get_current_player()->get_balance() > std::stoi(prices[option - 1])){
+        for (int i = 0; i < 40; i++){
+            if (context->get_tiles()[i]->get_name() == full_sets[option - 1]){
+                if (dynamic_cast<Street*>(context->get_tiles()[i])->get_num_houses() == 5){
+                    manage_asset_state = Manage_Assets_State::BUILD_FAIL_MAX_BUILDINGS;
+                    break;
+                }
+                dynamic_cast<Street*>(context->get_tiles()[i])->build();
+                context->get_current_player()->withdraw_balance(std::stoi(prices[option - 1]));
+                manage_asset_state = Manage_Assets_State::BUILD_SUCCESS;
+                break;
+            }
+        }
+    } else {
+        manage_asset_state = Manage_Assets_State::BUILD_FAIL_NO_MONEY;
+    }
+}
 
-End_Turn_State Game::handle_rent_payment(int rent) {
+End_Turn_State Game::handle_rent_payment(unsigned int rent) {
     Tile* tile = context->get_current_tile();
     Player* owner = dynamic_cast<Property*>(tile)->get_owner();
 
@@ -66,7 +98,7 @@ End_Turn_State Game::handle_rent_payment(int rent) {
 }
 
 
-End_Turn_State Game::process_turn(Tile_State state, unsigned char option) {
+End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
     Tile* tile = context->get_current_tile();  // Retrieve current tile once
     Player* current_player = context->get_current_player();
 
@@ -92,13 +124,15 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned char option) {
         case Tile_State::OWNED_RAILROAD: {
             Railroad* railroad_tile = dynamic_cast<Railroad*>(tile);
             if (!railroad_tile) return End_Turn_State::CONTINUE;
-            return handle_rent_payment(railroad_tile->get_rent(1));
+            unsigned int rent = railroad_tile->get_rent(railroad_tile->get_owner()->get_num_railroads());
+            return handle_rent_payment(rent);
         }
 
         case Tile_State::OWNED_UTILITY: {
             Utility* utility_tile = dynamic_cast<Utility*>(tile);
+            
             if (!utility_tile) return End_Turn_State::CONTINUE;
-            int rent = utility_tile->get_rent(1, current_player->get_roll());
+            unsigned int rent = utility_tile->get_rent(utility_tile->get_owner()->get_num_utilities(), context->get_current_player()->get_roll());
             return handle_rent_payment(rent);
         }
 

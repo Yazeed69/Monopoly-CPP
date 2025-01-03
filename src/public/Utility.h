@@ -6,13 +6,14 @@
 class Utility : public Property {
     public:
         Utility();
-        Utility(const std::string& name, const std::string& abbreviation, const std::string& color_set, const std::string& desc, const int purchase_price, const int mortgage_value, const int unmortgage_value, const std::string& UI_color);
+        Utility(const std::string& name, const std::string& abbreviation, const std::string& color_set, const std::string& desc, const unsigned int purchase_price, const unsigned int mortgage_value, const unsigned int unmortgage_value, const std::string& UI_color);
     
-        int get_rent(int num_utilities, int roll) const;
+        unsigned int get_rent(unsigned int num_utilities, unsigned int roll) const;
         Tile_State Action() override;
+        Tile_State Action(Player* player) override;
         
     private:
-        int rent_multiplier[2];
+        unsigned int rent_multiplier[2];
 };
 
 #endif

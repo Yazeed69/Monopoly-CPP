@@ -1,22 +1,27 @@
 #ifndef PLAYER_H
 #define PLAYER_h
 
+
+
 #include <string>
 #include <vector>
 #include <algorithm>
 #include <sstream>
 #include <unordered_map>
 
+#include "Bookkeeper.h"
 
 class Tile;
 class Property;
-class Bookkeeper;
+class Railroad;
+class Utility;
+class Street;
 
 
 class Player {
     public:
         Player();
-        Player(const std::string& name, const char pawn, const int balance);
+        Player(const std::string& name, const char pawn, const unsigned int balance);
         Player(const Player& other);
         Player& operator=(const Player& other);
         Player(Player&& other) noexcept;
@@ -25,14 +30,16 @@ class Player {
 
         std::string get_name() const;
         char get_pawn() const;
-        int get_balance() const;
+        unsigned int get_balance() const;
 
         void set_name(const std::string& name);
         void set_pawn(const char pawn);
 
-        void set_balance(const int balance);
-        void add_balance(const int balance);
-        bool withdraw_balance(const int balance);
+        void set_balance(const unsigned int balance);
+        void add_balance(const unsigned int balance);
+        bool withdraw_balance(const unsigned int balance);
+
+        Bookkeeper* get_bookkeeper() const;
 
         std::vector<Tile*> get_assets() const;
         bool get_in_jail() const;
@@ -42,6 +49,7 @@ class Player {
         void set_roll(const unsigned int roll);
 
         void add_asset(Tile* asset);
+        void add_asset(Tile* asset, bool& full_set);
         void remove_asset(const Tile* asset);
         void clear_assets();
         std::string assets_string() const;
@@ -56,26 +64,33 @@ class Player {
         void set_last_tax_paid(const unsigned int last_tax_paid);
         void set_last_roll(const unsigned int last_roll);
 
+        unsigned int get_num_railroads() const;
+        unsigned int get_num_utilities() const;
 
-        static int get_active_players();
+
+
+        static unsigned int get_active_players();
         static bool comparePlayersByRoll(const Player* a, const Player* b);
 
     private:
-        static int active_players;
+        static unsigned int active_players;
         std::string name;
         char pawn;
-        int balance;
+        unsigned int balance;
 
         Bookkeeper* bookkeeper;
 
         std::vector<Tile*> assets;
-        std::unordered_map<std::string, int> color_set_tracker;
+        std::unordered_map<std::string, unsigned int> color_set_tracker;
         bool in_jail;
         bool rolled_double;
         unsigned int roll;
         unsigned int last_paid_rent;
         unsigned int last_tax_paid;  
         unsigned int last_roll;
+
+        unsigned int num_railroads;
+        unsigned int num_utilities;
 
 
 };

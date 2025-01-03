@@ -33,3 +33,7 @@ void Hybrid::update_jail(){
 Tile_State Hybrid::Action() {
     return Tile_State::HYBRID;
 }
+
+Tile_State Hybrid::Action(Player* player) {
+    return Tile_State::HYBRID;
+}

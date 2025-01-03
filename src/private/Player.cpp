@@ -1,8 +1,11 @@
 #include "Player.h"
-#include "Property.h"
-#include "Bookkeeper.h"
+#include "Railroad.h"
+#include "Utility.h"
+#include "Street.h"
 
-int Player::active_players = 0;
+#include <iostream>
+
+unsigned int Player::active_players = 0;
 
 Player::Player() {
     active_players++;
@@ -16,9 +19,12 @@ Player::Player() {
     last_tax_paid = 0;
     last_roll = 0;
     rolled_double = false;
+    bookkeeper = new Bookkeeper();
+    num_railroads = 0;
+    num_utilities = 0;
 }
 
-Player::Player(const std::string& name, const char pawn, const int balance) {
+Player::Player(const std::string& name, const char pawn, const unsigned int balance) {
     active_players++;
     this->name = name;
     this->pawn = pawn;
@@ -30,6 +36,9 @@ Player::Player(const std::string& name, const char pawn, const int balance) {
     last_tax_paid = 0;
     last_roll = 0;
     rolled_double = false;
+    bookkeeper = new Bookkeeper();
+    num_railroads = 0;
+    num_utilities = 0;
 }
 
 Player::Player(const Player& other) {
@@ -82,7 +91,7 @@ char Player::get_pawn() const {
     return pawn;
 }
 
-int Player::get_balance() const {
+unsigned int Player::get_balance() const {
     return balance;
 }
 
@@ -94,20 +103,24 @@ void Player::set_pawn(const char pawn) {
     this->pawn = pawn;
 }
 
-void Player::set_balance(const int balance) {
+void Player::set_balance(const unsigned int balance) {
     this->balance = balance;
 }
 
-void Player::add_balance(const int balance) {
+void Player::add_balance(const unsigned int balance) {
     this->balance += balance;
 }
 
-bool Player::withdraw_balance(const int balance) {
+bool Player::withdraw_balance(const unsigned int balance) {
     if (this->balance < balance) {
         return false;
     }
     this->balance -= balance;
     return true;
+}
+
+Bookkeeper* Player::get_bookkeeper() const {
+    return bookkeeper;
 }
 
 std::vector<Tile*> Player::get_assets() const {
@@ -135,6 +148,19 @@ void Player::add_asset(Tile* asset) {
     bookkeeper->add_property(dynamic_cast<Property*>(asset)->get_color_set());
     assets.push_back(asset);
 }
+
+void Player::add_asset(Tile* asset, bool& full_set) {
+    Property* property = dynamic_cast<Property*>(asset);
+    std::string color_set = property->get_color_set();
+    if (color_set == "Railroad") {
+        num_railroads++;
+    } else if (color_set == "Utility") {
+        num_utilities++;
+    }
+    bookkeeper->add_property(color_set);
+    assets.push_back(asset);
+}
+
 
 void Player::remove_asset(const Tile* asset) {
     assets.erase(std::remove(assets.begin(), assets.end(), const_cast<Tile*>(asset)), assets.end());
@@ -185,7 +211,15 @@ void Player::set_last_roll(const unsigned int last_roll) {
     this->last_roll = last_roll;
 }
 
-int Player::get_active_players() {
+unsigned int Player::get_num_railroads() const {
+    return num_railroads;
+}
+
+unsigned int Player::get_num_utilities() const {
+    return num_utilities;
+}
+
+unsigned int Player::get_active_players() {
     return active_players;
 }
 

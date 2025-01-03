@@ -10,23 +10,64 @@ int main() {
     // Set up game and UI
     Game* game = new Game();
     UIController ui(game->get_context());
+    State state;
     Game_State game_state;
+    Tile_State tile_state;
     End_Turn_State end_turn_state;
+    Manage_Assets_State manage_assets_state;
     unsigned int option;
+    bool manage_assets = false;
+    bool trade = false;
+    bool valid_option = false;
     // Game Loop
     while (true){
 
+        state = State::NORMAL;
+        game_state = Game_State::NO_REWARD;
+        tile_state = Tile_State::UNOWNED;
+        end_turn_state = End_Turn_State::CONTINUE;
+        manage_assets = false;
+        trade = false;
+        valid_option = false;
+        manage_assets_state = Manage_Assets_State::NULL_STATE; 
+
         // initial roll
-        ui.process_turn(State::NORMAL);
-        std::cin >> option;
-        game->process_turn(State::NORMAL, game_state, option);
-        // landing on tile
-        ui.process_turn(game->get_context()->get_current_tile()->Action(), game_state);
-        std::cin >> option;
-        end_turn_state = game->process_turn(game->get_context()->get_current_tile()->Action(), option);
-        // ending turn
-        ui.process_turn(end_turn_state);
-        std::cin >> option;
+        while (valid_option == false) {
+
+            ui.process_turn(state, manage_assets, trade, valid_option);
+            std::cin >> option;
+            game->process_turn(state, game_state, option, valid_option);
+
+            while (game_state == Game_State::MANAGE_ASSETS){
+                std::vector<std::string> full_sets = game->get_context()->get_current_player()->get_bookkeeper()->full_sets();
+                std::vector<std::string> prices;
+                ui.process_manage_assets(game_state, full_sets, prices);
+                std::cin >> option;
+                game->process_manage_assets(game_state, manage_assets_state, option, full_sets, prices);
+                ui.process_manage_assets(game_state, manage_assets_state, option, full_sets, prices);
+            }
+            if (game_state == Game_State::RESET_STATE){
+                state = State::NORMAL;
+                game_state = Game_State::NO_REWARD;
+                tile_state = Tile_State::UNOWNED;
+                end_turn_state = End_Turn_State::CONTINUE;
+                manage_assets = false;
+                trade = false;
+                valid_option = false;
+                manage_assets_state = Manage_Assets_State::NULL_STATE;
+                game_state = Game_State::NO_REWARD;
+                continue;
+            } else {
+                tile_state = game->get_context()->get_current_tile()->Action(game->get_context()->get_current_player());
+                ui.process_turn(tile_state, game_state);
+                std::cin >> option;
+                end_turn_state = game->process_turn(tile_state, option);
+                // ending turn
+                ui.process_turn(end_turn_state);
+                std::cin >> option;
+            }
+        }
+
         game->end_turn();
     }
 

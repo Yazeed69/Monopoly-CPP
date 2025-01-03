@@ -71,4 +71,9 @@ void Tile::set_state(Tile_State state) {
 }
 
 Tile_State Tile::Action() {
+
+}
+
+Tile_State Tile::Action(Player* player) {
+
 }

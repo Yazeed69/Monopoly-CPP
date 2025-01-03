@@ -63,7 +63,7 @@ Tile *GameContext::move_player(unsigned int roll, Game_State& reward) {
         it->second += roll;
         unsigned int final_position = it->second%40;
         get_tiles()[final_position]->enter_path(it->first->get_pawn());
-        if (initial_position + roll > 40) {
+        if (initial_position + roll >= 40) {
             if ((initial_position + roll)%40 == 0){
                 reward = Game_State::LANDED_ON_GO_REWARD;
             } else {
@@ -86,7 +86,13 @@ void GameContext::buy_property() {
     Property* property = dynamic_cast<Property*>(current_tile);
     if (property->get_owner() == nullptr) {
         if (current_player->get_balance() >= property->get_purchase_price()) {
-            current_player->add_asset(property);
+            bool full_set = false;
+            current_player->add_asset(property, full_set);
+            if (full_set) {
+                for (int i = 0; i < get_board()->get_color_set_assets(property->get_color_set()).size(); i++){
+                    get_board()->get_color_set_assets(property->get_color_set())[i]->set_rent(dynamic_cast<Street*>(property)->get_full_set_rent());
+                }
+            }
             property->set_owner(current_player);
             current_player->withdraw_balance(property->get_purchase_price());
         }

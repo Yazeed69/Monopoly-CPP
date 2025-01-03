@@ -4,6 +4,7 @@
 #include <string>
 #include "State.h"
 
+class Player;
 
 class Tile {
     public:
@@ -26,6 +27,7 @@ class Tile {
         void set_state(Tile_State state);
 
         virtual Tile_State Action() = 0;
+        virtual Tile_State Action(Player* player) = 0;
 
     private:
         const std::string& get_UI_color() const;

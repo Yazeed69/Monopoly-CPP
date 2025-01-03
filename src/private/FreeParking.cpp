@@ -23,3 +23,7 @@ int FreeParking::peek_pot() const {
 Tile_State FreeParking::Action() {
     return (using_pot)? Tile_State::FREE_POT : Tile_State::FREE;
 }
+
+Tile_State FreeParking::Action(Player* player) {
+    return (using_pot)? Tile_State::FREE_POT : Tile_State::FREE;
+}

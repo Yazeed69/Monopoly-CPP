@@ -31,6 +31,8 @@ class Board {
         void step_pawn(unsigned int i, char pawn);
         void move_pawn(unsigned int i, char pawn);
         void remove_pawn(unsigned int i, char pawn);
+
+        std::vector<Street*> get_color_sets(const std::string& color_set) const;
         
 
     private:
@@ -38,6 +40,6 @@ class Board {
         Tile** tiles;
         std::unordered_map<std::string, std::vector<Street*>> color_sets;
 
-};
+};;
 
 #endif

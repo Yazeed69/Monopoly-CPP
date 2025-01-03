@@ -13,3 +13,7 @@ GoToJail::GoToJail(const std::string& name, const std::string& abbreviation, con
 Tile_State GoToJail::Action() {
     return Tile_State::TO_JAIL;
 }
+
+Tile_State GoToJail::Action(Player* player) {
+    return Tile_State::TO_JAIL;
+}

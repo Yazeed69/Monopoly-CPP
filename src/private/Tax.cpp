@@ -16,3 +16,7 @@ unsigned int Tax::get_tax() const {
 Tile_State Tax::Action() {
     return Tile_State::TAX;
 }
+
+Tile_State Tax::Action(Player* player) {
+    return Tile_State::TAX;
+}

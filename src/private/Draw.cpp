@@ -11,3 +11,7 @@ Draw::Draw(const std::string& name, const std::string& abbreviation, const std::
 Tile_State Draw::Action() {
     return Tile_State::DRAW;
 }
+
+Tile_State Draw::Action(Player *player) {
+    return Tile_State::DRAW;
+}

@@ -11,6 +11,7 @@ class Draw : public Tile {
         Draw(const std::string& name, const std::string& abbreviation, const std::string& desc, bool type, const std::string& UI_color);
 
         Tile_State Action() override;
+        Tile_State Action(Player* player) override;
 
     private:
         bool type; // 0 = chance, 1 = community chest

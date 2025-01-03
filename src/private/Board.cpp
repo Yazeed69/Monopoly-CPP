@@ -37,19 +37,23 @@ void Board::remove_pawn(unsigned int i, char pawn) {
 
 }
 
+std::vector<Street *> Board::get_color_sets(const std::string &color_set) const {
+    return color_sets.at(color_set);
+}
+
 void Board::read_board() {
     std::ifstream file("src/assets/default-board.txt");
     if (file) {
         tiles = new Tile*[40];
         char type;
         std::string name, abbreviation, color_set, UI_color;
-        int purchase_price, mortgage_value, unmortgage_value;
-        int i = 0;
+        unsigned int purchase_price, mortgage_value, unmortgage_value;
+        unsigned int i = 0;
         while (file >> type >> name >> abbreviation) {
             name = clean_name(name);
             switch (type){
                 case 's': {
-                    int build_cost, base_rent, full_set_rent, rent_1_house, rent_2_houses, rent_3_houses, rent_4_houses, rent_hotel;
+                    unsigned int build_cost, base_rent, full_set_rent, rent_1_house, rent_2_houses, rent_3_houses, rent_4_houses, rent_hotel;
                     file >> color_set >> purchase_price >> mortgage_value >> unmortgage_value >> build_cost 
                          >> base_rent >> full_set_rent >> rent_1_house >> rent_2_houses >> rent_3_houses 
                          >> rent_4_houses >> rent_hotel >> UI_color;
@@ -58,10 +62,12 @@ void Board::read_board() {
                                                unmortgage_value, build_cost, base_rent, full_set_rent, rent_1_house, 
                                                rent_2_houses, rent_3_houses, rent_4_houses, rent_hotel, UI_color);
                     color_sets[color_set].push_back(dynamic_cast<Street*>(tiles[i - 1]));
+
                     break;
                 }
                 case 'r':
                     file >> color_set >> purchase_price >> mortgage_value >> unmortgage_value >> UI_color;
+                    color_set = clean_name(color_set);
                     tiles[i++] = new Railroad(name, abbreviation, color_set, "...", purchase_price, mortgage_value, unmortgage_value, UI_color);
                     break;
                 case 'd':
@@ -71,10 +77,11 @@ void Board::read_board() {
                     break;
                 case 'u':
                     file >> color_set >> purchase_price >> mortgage_value >> unmortgage_value >> UI_color;
+                    color_set = clean_name(color_set);
                     tiles[i++] = new Utility(name, abbreviation, color_set, "...", purchase_price, mortgage_value, unmortgage_value, UI_color);
                     break;
                 case 't':
-                    int tax;
+                    unsigned int tax;
                     file >> tax >> UI_color;
                     tiles[i++] = new Tax(name, abbreviation, "...", tax, UI_color);
                     break;
