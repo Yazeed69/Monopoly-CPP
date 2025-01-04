@@ -27,6 +27,8 @@ class UIController {
         void process_turn(Tile_State& state, Game_State& game_state);
         void process_turn(End_Turn_State& state);
 
+        void process_card(std::string& card_text);
+
         void process_manage_assets(Game_State& state, std::vector<std::string>& full_sets, std::vector<std::string>& prices);
         void process_manage_assets(Game_State& state, Manage_Assets_State& manage_assets_state, unsigned int option, std::vector<std::string>& full_sets, std::vector<std::string>& prices);
 

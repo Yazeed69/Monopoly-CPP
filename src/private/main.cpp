@@ -10,11 +10,13 @@ int main() {
     // Set up game and UI
     Game* game = new Game();
     UIController ui(game->get_context());
+
     State state;
     Game_State game_state;
     Tile_State tile_state;
     End_Turn_State end_turn_state;
     Manage_Assets_State manage_assets_state;
+    std::string card_text;
     unsigned int option;
     bool manage_assets = false;
     bool trade = false;
@@ -60,6 +62,10 @@ int main() {
             } else {
                 tile_state = game->get_context()->get_current_tile()->Action(game->get_context()->get_current_player());
                 ui.process_turn(tile_state, game_state);
+                if (tile_state == Tile_State::DRAW_CC || tile_state == Tile_State::DRAW_CHANCE){
+                    card_text = game->game_process_card(tile_state);
+                    ui.process_card(card_text);
+                }
                 std::cin >> option;
                 end_turn_state = game->process_turn(tile_state, option);
                 // ending turn
@@ -67,7 +73,6 @@ int main() {
                 std::cin >> option;
             }
         }
-
         game->end_turn();
     }
 

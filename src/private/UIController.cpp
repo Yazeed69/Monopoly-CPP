@@ -60,9 +60,6 @@ std::string UIController::get_dice_roll(unsigned int i) const {
 void UIController::process_turn(State& state, bool& manage_assets, bool& trade, bool& valid_option) {
     print_board();
     whose_turn();
-    std::vector<std::string> full_sets;
-    std::vector<Street*> current_streets;
-    std::vector<std::string> all_streets;
     switch (state) {
         case State::NORMAL:
             prompt("What would you like to do?", {"Roll", "Manage Assets", "Trade"});
@@ -101,7 +98,10 @@ void UIController::process_turn(Tile_State& state, Game_State& game_state) {
         case Tile_State::MORTGAGED:
             prompt("You landed on " + context->get_current_tile()->get_name() + ".\n" + "This property is mortgaged.\nWhat would you like to do?", {"Pass"});
             break;
-        case Tile_State::DRAW:
+        case Tile_State::DRAW_CC:
+            reaction("You landed on " + context->get_current_tile()->get_name() + ".\n" + "You drew a card.\n");
+            break;
+        case Tile_State::DRAW_CHANCE:
             reaction("You landed on " + context->get_current_tile()->get_name() + ".\n" + "You drew a card.\n");
             break;
         case Tile_State::TAX:
@@ -139,6 +139,13 @@ void UIController::process_turn(End_Turn_State& state) {
             break;
     }
     reaction("Your turn is over. Press any key to continue.");
+}
+
+void UIController::process_card(std::string &card_text) {
+    print_board();
+    whose_turn();
+    reaction("You drew a card.\n" + card_text);
+    reaction("Press any key to continue.");
 }
 
 void UIController::process_manage_assets(Game_State& state, std::vector<std::string>& full_sets, std::vector<std::string>& prices) {

@@ -3,7 +3,6 @@
 
 #include "Tile.h"
 #include <vector>
-#include <functional>
 
 class Draw : public Tile {
     public:
@@ -14,9 +13,8 @@ class Draw : public Tile {
         Tile_State Action(Player* player) override;
 
     private:
-        bool type; // 0 = chance, 1 = community chest
-        std::vector<std::function<void()>> chance_cards;
-        std::vector<std::function<void()>> community_chest_cards;
+        // 0 = chance, 1 = community chest
+        bool type;
 };
 
 #endif

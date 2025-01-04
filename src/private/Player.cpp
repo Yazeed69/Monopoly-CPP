@@ -211,7 +211,16 @@ void Player::set_last_roll(const unsigned int last_roll) {
     this->last_roll = last_roll;
 }
 
-unsigned int Player::get_num_railroads() const {
+void Player::set_draw_card(const std::string &card_text) {
+    this->card_text = card_text;
+}
+
+std::string Player::get_draw_card() const {
+    return card_text;
+}
+
+unsigned int Player::get_num_railroads() const
+{
     return num_railroads;
 }
 

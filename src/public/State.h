@@ -15,7 +15,8 @@ enum class Tile_State {
     OWNED_UTILITY,
     MORTGAGED,
     HYBRID,
-    DRAW,
+    DRAW_CC,
+    DRAW_CHANCE,
     COMMUNITY_CHEST,
     CHANCE,
     TAX,
@@ -24,6 +25,8 @@ enum class Tile_State {
     TO_JAIL,
     GO
 };
+
+
 
 enum class Manage_Assets_State {
     BUILD_SUCCESS,
@@ -53,5 +56,6 @@ enum class End_Turn_State {
     CONTINUE,
     BANKRUPT
 };
+
 
 #endif

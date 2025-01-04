@@ -63,6 +63,10 @@ class Player {
         void set_last_paid_rent(const unsigned int last_paid_rent);
         void set_last_tax_paid(const unsigned int last_tax_paid);
         void set_last_roll(const unsigned int last_roll);
+        
+        void set_draw_card(const std::string &card_text);
+        
+        std::string get_draw_card() const;
 
         unsigned int get_num_railroads() const;
         unsigned int get_num_utilities() const;
@@ -91,6 +95,8 @@ class Player {
 
         unsigned int num_railroads;
         unsigned int num_utilities;
+
+        std::string card_text;
 
 
 };

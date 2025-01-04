@@ -84,6 +84,16 @@ void Game::process_manage_assets(Game_State& state, Manage_Assets_State& manage_
     }
 }
 
+const std::string Game::game_process_card(Tile_State& tile_state) {
+    std::string card_text;
+    if (tile_state == Tile_State::DRAW_CC) {
+        card_text = context->draw_community_chest();
+    } else if (tile_state == Tile_State::DRAW_CHANCE) {
+        card_text = context->draw_chance();
+    }
+    return card_text;
+}
+
 End_Turn_State Game::handle_rent_payment(unsigned int rent) {
     Tile* tile = context->get_current_tile();
     Player* owner = dynamic_cast<Property*>(tile)->get_owner();
@@ -137,7 +147,8 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
         }
 
         case Tile_State::MORTGAGED:
-        case Tile_State::DRAW:
+        case Tile_State::DRAW_CC:
+        case Tile_State::DRAW_CHANCE:
         case Tile_State::FREE:
             return End_Turn_State::CONTINUE;
 
