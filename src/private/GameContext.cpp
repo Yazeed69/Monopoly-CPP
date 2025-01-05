@@ -16,8 +16,11 @@ GameContext::GameContext() {
     current_tile = board->get_tiles()[0];
     chance_index = 0;
     community_chest_index = 0;
+    
     create_chance_deck();
     create_community_chest_deck();
+
+    advanced = false;
 }
 
 GameContext::~GameContext(){
@@ -106,6 +109,7 @@ void GameContext::move_player_to_tile(Tile *tile, unsigned int tile_index) {
 void GameContext::roll_dice(Player *player) {
     dies[0]->roll();
     dies[1]->roll();
+    player->set_rolled_double(dies[0]->get_rolled() == dies[1]->get_rolled());
     player->set_roll(dies[0]->get_rolled() + dies[1]->get_rolled());
 }
 
@@ -128,13 +132,18 @@ void GameContext::buy_property() {
 
 void GameContext::take_to_jail() {
     current_player->set_in_jail(true);
+    current_tile->exit_path(current_player->get_pawn());
     dynamic_cast<Hybrid*>(get_tiles()[10])->send_to_jail(current_player->get_pawn());
     players_locations[current_player] = 10;
+    set_current_tile(get_tiles()[10]);
 }
 
 void GameContext::release_from_jail() {
     current_player->set_in_jail(false);
+    current_player->reset_rounds_in_jail();
+    players_locations[current_player] = 10;
     dynamic_cast<Hybrid*>(get_tiles()[10])->release_from_jail(current_player->get_pawn());
+    get_tiles()[10]->enter_path(current_player->get_pawn());
 }
 
 std::string GameContext::draw_chance() {
@@ -143,6 +152,10 @@ std::string GameContext::draw_chance() {
 
 std::string GameContext::draw_community_chest() {
     return community_chest_deck[(community_chest_index++)%community_chest_deck.size()]();
+}
+
+const bool GameContext::get_advanced() const {
+    return advanced;
 }
 
 void GameContext::create_chance_deck() {
@@ -200,11 +213,13 @@ void GameContext::next_player() {
 
 
 std::string GameContext::collect(unsigned int amount, const std::string& message) {
+    advanced = false;
     current_player->add_balance(amount);
     return message;
 }
 
 std::string GameContext::pay(unsigned int amount, const std::string& message, bool all_players) {
+    advanced = false;
     if (all_players){
         for (auto& player : players){  
             if (current_player->withdraw_balance(amount)){
@@ -221,10 +236,12 @@ std::string GameContext::pay(unsigned int amount, const std::string& message, bo
     return message;
 }
 std::string GameContext::advanceToTile(Tile* tile, unsigned int tile_index, const std::string& message, bool passGo, unsigned int goBonus) {
+    advanced = true;
     move_player_to_tile(tile, tile_index);
     return message;
 }
 std::string GameContext::advanceToNearestRailroad(bool passGo, unsigned int goBonus, const std::string& message) {
+    advanced = true;
     unsigned int player_location = players_locations[current_player];
     if (player_location >= 36 || player_location < 5){
         move_player_to_tile(get_tiles()[5], 5);
@@ -238,6 +255,7 @@ std::string GameContext::advanceToNearestRailroad(bool passGo, unsigned int goBo
      return message;
 }
 std::string GameContext::advanceToNearestUtility(bool passGo, unsigned int goBonus, const std::string& message) {
+    advanced = true;
     unsigned int player_location = players_locations[current_player];
     if (player_location >= 28){
         move_player_to_tile(get_tiles()[12], 12);
@@ -247,19 +265,23 @@ std::string GameContext::advanceToNearestUtility(bool passGo, unsigned int goBon
     return message;
 }
 std::string GameContext::advanceToGo(unsigned int goBonus, const std::string& message) {
+    advanced = true;
     unsigned int player_location = players_locations[current_player];
     move_player_to_tile(get_tiles()[0], 0);
     return message;
 }
 std::string GameContext::goToJail(const std::string& message) {
+    take_to_jail();
     return message;
 }
 std::string GameContext::moveBack(unsigned int spaces, const std::string& message) {
+    advanced = true;
     int player_location = players_locations[current_player];
     get_current_tile()->exit_path(current_player->get_pawn());
     players_locations[current_player] = (player_location - spaces)%40;
     return message;
 }
 std::string GameContext::getOutOfJailFree(const std::string& message) {
+    advanced = false;
     return message;
 }

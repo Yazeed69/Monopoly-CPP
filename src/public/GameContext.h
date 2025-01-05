@@ -41,6 +41,8 @@ class GameContext {
         std::string draw_chance();
         std::string draw_community_chest();
 
+        const bool get_advanced() const;
+
 
     private:
 
@@ -72,6 +74,8 @@ class GameContext {
 
         unsigned int chance_index;
         unsigned int community_chest_index;
+
+        bool advanced;
 
 };
 

@@ -3,7 +3,8 @@
 
 enum class State {
     NORMAL,
-    JAIL
+    JAIL,
+    JAIL_LAST_ROUND
 };
 
 // after landing on a tile the tile will process its own state
@@ -17,8 +18,6 @@ enum class Tile_State {
     HYBRID,
     DRAW_CC,
     DRAW_CHANCE,
-    COMMUNITY_CHEST,
-    CHANCE,
     TAX,
     FREE,
     FREE_POT,
@@ -42,7 +41,8 @@ enum class Game_State {
     LANDED_ON_GO_REWARD,
     NO_REWARD,
     MANAGE_ASSETS,
-    RESET_STATE
+    RESET_STATE,
+    PAID_JAIL_FINE
 };
 
 // after the player reaction/action to the tile the player will get a end turn state where they are told what happened : you bought property {continue} and swapped to next turn etc...

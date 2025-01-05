@@ -22,6 +22,7 @@ Player::Player() {
     bookkeeper = new Bookkeeper();
     num_railroads = 0;
     num_utilities = 0;
+    rounds_in_jail = 0;
 }
 
 Player::Player(const std::string& name, const char pawn, const unsigned int balance) {
@@ -39,6 +40,7 @@ Player::Player(const std::string& name, const char pawn, const unsigned int bala
     bookkeeper = new Bookkeeper();
     num_railroads = 0;
     num_utilities = 0;
+    rounds_in_jail = 0;
 }
 
 Player::Player(const Player& other) {
@@ -186,7 +188,20 @@ void Player::set_rolled_double(const bool rolled_double) {
     this->rolled_double = rolled_double;
 }
 
-unsigned int Player::get_last_paid_rent() const {
+const unsigned int Player::get_rounds_in_jail() const {
+    return rounds_in_jail;
+}
+
+void Player::increment_rounds_in_jail() {
+    rounds_in_jail++;
+}
+
+void Player::reset_rounds_in_jail() {
+    rounds_in_jail = 0;
+}
+
+unsigned int Player::get_last_paid_rent() const
+{
     return last_paid_rent;
 }
 

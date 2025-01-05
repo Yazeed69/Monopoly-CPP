@@ -29,25 +29,51 @@ void Game::process_turn(State state, Game_State& game_state, unsigned int option
             }
             break;
         case State::JAIL:
+            context->get_current_player()->increment_rounds_in_jail();
             switch (option) {
                 case 1:
                     context->roll_dice(context->get_current_player());
                     if (context->get_current_player()->get_rolled_double()){
                         context->release_from_jail();
-
+                        context->set_current_tile(context->move_player(context->get_current_player()->get_roll(), game_state));
+                        if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
+                            context->get_current_player()->add_balance(200);
+                        }
+                        state = State::NORMAL;
                     }
+                    valid_option = true;
                     break;
                 case 2:
                     context->get_current_player()->withdraw_balance(50);
                     context->release_from_jail();
-                    context->set_current_tile(context->move_player(context->get_current_player()->get_roll(), game_state));
-                    if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
-                        context->get_current_player()->add_balance(200);
-                    }
+                    state = State::NORMAL;
+                    game_state = Game_State::PAID_JAIL_FINE;
                     break;
                 case 3:
                     // use get out of jail free card
                     context->release_from_jail();
+                    state = State::NORMAL;
+                    game_state = Game_State::PAID_JAIL_FINE;
+                    break;
+            }
+            break;
+        case State::JAIL_LAST_ROUND:
+            switch (option) {
+                case 1:
+                    if (context->get_current_player()->withdraw_balance(50)){
+                            context->release_from_jail();
+                            state = State::NORMAL;
+                            game_state = Game_State::PAID_JAIL_FINE;
+                    } else {
+                            context->release_from_jail();
+                            state = State::NORMAL;
+                            game_state = Game_State::PAID_JAIL_FINE;
+                    } 
+                    break;
+                case 2:
+                    // use get out of jail free card
+                    context->release_from_jail();
+                    game_state = Game_State::PAID_JAIL_FINE;
                     break;
             }
             break;
@@ -177,7 +203,11 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
         }
 
         case Tile_State::TO_JAIL:
+            context->get_current_tile()->exit_path(current_player->get_pawn());
+            context->get_players_locations()[current_player] = 10;
             current_player->set_in_jail(true);
+            dynamic_cast<Hybrid*> (context->get_tiles()[10])->send_to_jail(current_player->get_pawn());
+            context->set_current_tile(context->get_tiles()[10]);
             return End_Turn_State::TO_JAIL;
 
         default:

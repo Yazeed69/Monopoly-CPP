@@ -57,6 +57,10 @@ class Player {
         bool get_rolled_double() const;
         void set_rolled_double(const bool rolled_double);
 
+        const unsigned int get_rounds_in_jail() const;
+        void increment_rounds_in_jail();
+        void reset_rounds_in_jail();
+
         unsigned int get_last_paid_rent() const;
         unsigned int get_last_tax_paid() const;
         unsigned int get_last_roll() const;
@@ -97,6 +101,8 @@ class Player {
         unsigned int num_utilities;
 
         std::string card_text;
+
+        unsigned int rounds_in_jail;
 
 
 };
