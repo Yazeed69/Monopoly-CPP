@@ -12,9 +12,11 @@ class Street : public Property {
         unsigned int get_num_hotels() const;
         unsigned int get_build_cost() const;
         unsigned int get_rent() const;
+        unsigned int get_base_rent() const;
         unsigned int get_full_set_rent();
         const std::string& get_houses() const;
         void set_rent(unsigned int rent);
+        void reset_buildings();
 
         void build();
         void sell();

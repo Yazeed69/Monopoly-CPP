@@ -41,6 +41,7 @@ enum class Game_State {
     LANDED_ON_GO_REWARD,
     NO_REWARD,
     MANAGE_ASSETS,
+    TRADE,
     RESET_STATE,
     PAID_JAIL_FINE
 };

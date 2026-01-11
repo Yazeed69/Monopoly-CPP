@@ -45,6 +45,10 @@ unsigned int Street::get_rent() const {
     return rent;
 }
 
+unsigned int Street::get_base_rent() const {
+    return base_rent;
+}
+
 unsigned int Street::get_full_set_rent() {
     return full_set_rent;
 }
@@ -112,6 +116,12 @@ void Street::sell() {
         default:
             return;
     }
+}
+
+void Street::reset_buildings() {
+    num_houses = 0;
+    hosues = UI_color + "  " + "\033[0m";
+    rent = base_rent;
 }
 
 Tile_State Street::Action() {

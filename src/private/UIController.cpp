@@ -140,8 +140,17 @@ void UIController::process_turn(End_Turn_State& state) {
         case End_Turn_State::PAYED_RENT:
             reaction("You payed " + context->get_current_tile()->get_name() + " owner $" + std::to_string(context->get_current_player()->get_last_paid_rent()) + " for rent.");
             break;
+        case End_Turn_State::PAYED_TAX:
+            reaction("You payed $" + std::to_string(context->get_current_player()->get_last_tax_paid()) + " in taxes.");
+            break;
+        case End_Turn_State::FREE_POT:
+            reaction("You collected the free parking pot.");
+            break;
         case End_Turn_State::TO_JAIL:
             reaction("You are going to jail.");
+            break;
+        case End_Turn_State::BANKRUPT:
+            reaction("You went bankrupt and are out of the game.");
             break;
     }
     reaction("Your turn is over. Press any key to continue.");

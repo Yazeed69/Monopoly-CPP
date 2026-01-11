@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <sstream>
 #include <unordered_map>
+#include <memory>
 
 #include "Bookkeeper.h"
 
@@ -75,6 +76,12 @@ class Player {
         unsigned int get_num_railroads() const;
         unsigned int get_num_utilities() const;
 
+        void add_get_out_of_jail_free_card();
+        bool use_get_out_of_jail_free_card();
+        unsigned int get_get_out_of_jail_free_cards() const;
+
+        bool is_active() const;
+        void set_active(bool is_active);
 
 
         static unsigned int get_active_players();
@@ -86,7 +93,7 @@ class Player {
         char pawn;
         unsigned int balance;
 
-        Bookkeeper* bookkeeper;
+        std::unique_ptr<Bookkeeper> bookkeeper;
 
         std::vector<Tile*> assets;
         std::unordered_map<std::string, unsigned int> color_set_tracker;
@@ -103,6 +110,8 @@ class Player {
         std::string card_text;
 
         unsigned int rounds_in_jail;
+        unsigned int get_out_of_jail_free_cards;
+        bool active;
 
 
 };

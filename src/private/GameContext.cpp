@@ -94,16 +94,26 @@ Illinois_Avenue:  24
 */
 
 
-void GameContext::move_player_to_tile(Tile *tile, unsigned int tile_index) {
+void GameContext::move_player_to_tile(Tile *tile, unsigned int tile_index, bool passGo, unsigned int goBonus) {
     unsigned int player_location = players_locations[current_player];
-    int distance = tile_index - player_location;
-    Game_State reward;
-    if (distance > 0){
-        distance = ((player_location + (40 + distance))%40)%40;
-    } else {
-        distance *= -1;
+    unsigned int normalized_target = tile_index % 40;
+    unsigned int normalized_start = player_location % 40;
+    bool passed_go = passGo && (normalized_target < normalized_start || (normalized_start == 0 && normalized_target == 0));
+    if (normalized_target == normalized_start) {
+        get_tiles()[normalized_start]->exit_path(current_player->get_pawn());
+        get_tiles()[normalized_target]->enter_path(current_player->get_pawn());
+        set_current_tile(get_tiles()[normalized_target]);
+        return;
     }
+    int distance = static_cast<int>(normalized_target) - static_cast<int>(normalized_start);
+    if (distance < 0) {
+        distance += 40;
+    }
+    Game_State reward;
     set_current_tile(move_player(distance, reward));
+    if (passed_go && goBonus > 0) {
+        current_player->add_balance(goBonus);
+    }
 }
 
 void GameContext::roll_dice(Player *player) {
@@ -120,14 +130,96 @@ void GameContext::buy_property() {
             bool full_set = false;
             current_player->add_asset(property, full_set);
             if (full_set) {
-                for (int i = 0; i < get_board()->get_color_set_assets(property->get_color_set()).size(); i++){
-                    get_board()->get_color_set_assets(property->get_color_set())[i]->set_rent(dynamic_cast<Street*>(property)->get_full_set_rent());
-                }
+                update_rents_for_color_set(property->get_color_set());
             }
             property->set_owner(current_player);
             current_player->withdraw_balance(property->get_purchase_price());
         }
     }
+}
+
+bool GameContext::transfer_property(Player* from, Player* to, Property* property, unsigned int price) {
+    if (!from || !to || !property) {
+        return false;
+    }
+    if (property->get_owner() != from) {
+        return false;
+    }
+    if (!to->withdraw_balance(price)) {
+        return false;
+    }
+    from->add_balance(price);
+    from->remove_asset(property);
+    bool full_set = false;
+    to->add_asset(property, full_set);
+    property->set_owner(to);
+    update_rents_for_color_set(property->get_color_set());
+    return true;
+}
+
+void GameContext::declare_bankrupt(Player* debtor, Player* creditor) {
+    if (!debtor || !debtor->is_active()) {
+        return;
+    }
+    std::vector<Tile*> debtor_assets = debtor->get_assets();
+    for (Tile* asset : debtor_assets) {
+        Property* property = dynamic_cast<Property*>(asset);
+        if (!property) {
+            continue;
+        }
+        debtor->remove_asset(property);
+        if (creditor) {
+            bool full_set = false;
+            creditor->add_asset(property, full_set);
+            property->set_owner(creditor);
+            update_rents_for_color_set(property->get_color_set());
+        } else {
+            property->set_owner(nullptr);
+            Street* street = dynamic_cast<Street*>(property);
+            if (street) {
+                street->reset_buildings();
+            }
+        }
+    }
+    unsigned int location = players_locations[debtor] % 40;
+    get_tiles()[location]->exit_path(debtor->get_pawn());
+    debtor->set_active(false);
+    debtor->set_balance(0);
+}
+
+void GameContext::update_rents_for_color_set(const std::string& color_set) {
+    std::vector<Street*> streets = get_board()->get_color_set_assets(color_set);
+    if (streets.empty()) {
+        return;
+    }
+    Player* owner = streets[0]->get_owner();
+    bool single_owner = owner != nullptr;
+    for (Street* street : streets) {
+        if (street->get_owner() != owner || street->get_owner() == nullptr) {
+            single_owner = false;
+            break;
+        }
+    }
+    for (Street* street : streets) {
+        if (street->get_num_houses() > 0) {
+            continue;
+        }
+        if (single_owner) {
+            street->set_rent(street->get_full_set_rent());
+        } else {
+            street->set_rent(street->get_base_rent());
+        }
+    }
+}
+
+std::vector<Player*> GameContext::get_active_players() const {
+    std::vector<Player*> active_players;
+    for (Player* player : players) {
+        if (player->is_active()) {
+            active_players.push_back(player);
+        }
+    }
+    return active_players;
 }
 
 void GameContext::take_to_jail() {
@@ -207,8 +299,14 @@ unsigned int GameContext::get_turn() {
 }
 
 void GameContext::next_player() {
-    turn = (++turn) % 4; 
-    current_player = players[turn];
+    unsigned int total_players = players.size();
+    for (unsigned int i = 0; i < total_players; i++) {
+        turn = (++turn) % total_players;
+        if (players[turn]->is_active()) {
+            current_player = players[turn];
+            return;
+        }
+    }
 }
 
 
@@ -220,37 +318,46 @@ std::string GameContext::collect(unsigned int amount, const std::string& message
 
 std::string GameContext::pay(unsigned int amount, const std::string& message, bool all_players) {
     advanced = false;
-    if (all_players){
-        for (auto& player : players){  
-            if (current_player->withdraw_balance(amount)){
+    if (all_players) {
+        unsigned int recipient_count = 0;
+        for (Player* player : players) {
+            if (player != current_player && player->is_active()) {
+                recipient_count++;
+            }
+        }
+        unsigned int total_due = amount * recipient_count;
+        if (!current_player->withdraw_balance(total_due)) {
+            declare_bankrupt(current_player, nullptr);
+            return message;
+        }
+        for (Player* player : players) {
+            if (player != current_player && player->is_active()) {
                 player->add_balance(amount);
-            } else {
-                // Resolve the outstanding payment before advancing the turn.
             }
         }
     } else {
-        if (!current_player->withdraw_balance(amount)){
-            // Resolve the outstanding payment before advancing the turn.
+        if (!current_player->withdraw_balance(amount)) {
+            declare_bankrupt(current_player, nullptr);
         }
     }
     return message;
 }
 std::string GameContext::advanceToTile(Tile* tile, unsigned int tile_index, const std::string& message, bool passGo, unsigned int goBonus) {
     advanced = true;
-    move_player_to_tile(tile, tile_index);
+    move_player_to_tile(tile, tile_index, passGo, goBonus);
     return message;
 }
 std::string GameContext::advanceToNearestRailroad(bool passGo, unsigned int goBonus, const std::string& message) {
     advanced = true;
     unsigned int player_location = players_locations[current_player];
     if (player_location >= 36 || player_location < 5){
-        move_player_to_tile(get_tiles()[5], 5);
+        move_player_to_tile(get_tiles()[5], 5, passGo, goBonus);
     } else if (player_location >= 6 && player_location < 15){
-        move_player_to_tile(get_tiles()[15], 15);
+        move_player_to_tile(get_tiles()[15], 15, passGo, goBonus);
     } else if (player_location >= 16 && player_location < 25){
-        move_player_to_tile(get_tiles()[25], 25);
+        move_player_to_tile(get_tiles()[25], 25, passGo, goBonus);
     } else if (player_location >= 26 && player_location < 35){
-        move_player_to_tile(get_tiles()[35], 35);
+        move_player_to_tile(get_tiles()[35], 35, passGo, goBonus);
     }
      return message;
 }
@@ -258,16 +365,15 @@ std::string GameContext::advanceToNearestUtility(bool passGo, unsigned int goBon
     advanced = true;
     unsigned int player_location = players_locations[current_player];
     if (player_location >= 28){
-        move_player_to_tile(get_tiles()[12], 12);
+        move_player_to_tile(get_tiles()[12], 12, passGo, goBonus);
     } else {
-        move_player_to_tile(get_tiles()[28], 28);
+        move_player_to_tile(get_tiles()[28], 28, passGo, goBonus);
     }
     return message;
 }
 std::string GameContext::advanceToGo(unsigned int goBonus, const std::string& message) {
     advanced = true;
-    unsigned int player_location = players_locations[current_player];
-    move_player_to_tile(get_tiles()[0], 0);
+    move_player_to_tile(get_tiles()[0], 0, true, goBonus);
     return message;
 }
 std::string GameContext::goToJail(const std::string& message) {
@@ -278,10 +384,17 @@ std::string GameContext::moveBack(unsigned int spaces, const std::string& messag
     advanced = true;
     int player_location = players_locations[current_player];
     get_current_tile()->exit_path(current_player->get_pawn());
-    players_locations[current_player] = (player_location - spaces)%40;
+    int new_location = player_location - static_cast<int>(spaces);
+    if (new_location < 0) {
+        new_location += 40;
+    }
+    players_locations[current_player] = static_cast<unsigned int>(new_location);
+    get_tiles()[players_locations[current_player]]->enter_path(current_player->get_pawn());
+    set_current_tile(get_tiles()[players_locations[current_player]]);
     return message;
 }
 std::string GameContext::getOutOfJailFree(const std::string& message) {
     advanced = false;
+    current_player->add_get_out_of_jail_free_card();
     return message;
 }

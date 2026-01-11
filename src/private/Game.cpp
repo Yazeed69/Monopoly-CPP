@@ -1,5 +1,7 @@
 #include "Game.h"
 
+#include <algorithm>
+
 Game::Game() {
     this->context = new GameContext();
 }
@@ -25,6 +27,7 @@ void Game::process_turn(State state, Game_State& game_state, unsigned int option
                     game_state = Game_State::MANAGE_ASSETS;
                     break;
                 case 3:
+                    game_state = Game_State::TRADE;
                     break;
             }
             break;
@@ -44,16 +47,23 @@ void Game::process_turn(State state, Game_State& game_state, unsigned int option
                     valid_option = true;
                     break;
                 case 2:
-                    context->get_current_player()->withdraw_balance(50);
-                    context->release_from_jail();
-                    state = State::NORMAL;
-                    game_state = Game_State::PAID_JAIL_FINE;
+                    if (context->get_current_player()->withdraw_balance(50)) {
+                        context->release_from_jail();
+                        state = State::NORMAL;
+                        game_state = Game_State::PAID_JAIL_FINE;
+                        valid_option = true;
+                    } else {
+                        context->declare_bankrupt(context->get_current_player(), nullptr);
+                        valid_option = true;
+                    }
                     break;
                 case 3:
-                    // use get out of jail free card
-                    context->release_from_jail();
-                    state = State::NORMAL;
-                    game_state = Game_State::PAID_JAIL_FINE;
+                    if (context->get_current_player()->use_get_out_of_jail_free_card()) {
+                        context->release_from_jail();
+                        state = State::NORMAL;
+                        game_state = Game_State::PAID_JAIL_FINE;
+                        valid_option = true;
+                    }
                     break;
             }
             break;
@@ -61,19 +71,20 @@ void Game::process_turn(State state, Game_State& game_state, unsigned int option
             switch (option) {
                 case 1:
                     if (context->get_current_player()->withdraw_balance(50)){
-                            context->release_from_jail();
-                            state = State::NORMAL;
-                            game_state = Game_State::PAID_JAIL_FINE;
+                        context->release_from_jail();
+                        state = State::NORMAL;
+                        game_state = Game_State::PAID_JAIL_FINE;
                     } else {
-                            context->release_from_jail();
-                            state = State::NORMAL;
-                            game_state = Game_State::PAID_JAIL_FINE;
-                    } 
+                        context->declare_bankrupt(context->get_current_player(), nullptr);
+                    }
+                    valid_option = true;
                     break;
                 case 2:
-                    // use get out of jail free card
-                    context->release_from_jail();
-                    game_state = Game_State::PAID_JAIL_FINE;
+                    if (context->get_current_player()->use_get_out_of_jail_free_card()) {
+                        context->release_from_jail();
+                        game_state = Game_State::PAID_JAIL_FINE;
+                        valid_option = true;
+                    }
                     break;
             }
             break;
@@ -92,14 +103,25 @@ void Game::process_manage_assets(Game_State& state, Manage_Assets_State& manage_
         return;
     }
     full_sets[option - 1];
-    if (context->get_current_player()->get_balance() > std::stoi(prices[option - 1])){
+    if (context->get_current_player()->get_balance() >= std::stoi(prices[option - 1])){
         for (int i = 0; i < 40; i++){
             if (context->get_tiles()[i]->get_name() == full_sets[option - 1]){
                 if (dynamic_cast<Street*>(context->get_tiles()[i])->get_num_houses() == 5){
                     manage_asset_state = Manage_Assets_State::BUILD_FAIL_MAX_BUILDINGS;
                     break;
                 }
-                dynamic_cast<Street*>(context->get_tiles()[i])->build();
+                Street* selected_street = dynamic_cast<Street*>(context->get_tiles()[i]);
+                std::string color_set = selected_street->get_color_set();
+                std::vector<Street*> set_streets = context->get_board()->get_color_set_assets(color_set);
+                unsigned int min_houses = selected_street->get_num_houses();
+                for (Street* street : set_streets) {
+                    min_houses = std::min(min_houses, street->get_num_houses());
+                }
+                if (selected_street->get_num_houses() != min_houses) {
+                    manage_asset_state = Manage_Assets_State::BUILD_FAIL_NOT_EQUAL_BUILDINGS;
+                    break;
+                }
+                selected_street->build();
                 context->get_current_player()->withdraw_balance(std::stoi(prices[option - 1]));
                 manage_asset_state = Manage_Assets_State::BUILD_SUCCESS;
                 break;
@@ -129,6 +151,7 @@ End_Turn_State Game::handle_rent_payment(unsigned int rent) {
         owner->add_balance(rent);
         return End_Turn_State::PAYED_RENT;
     } else {
+        context->declare_bankrupt(context->get_current_player(), owner);
         return End_Turn_State::BANKRUPT;
     }
 }
@@ -186,6 +209,7 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
                 current_player->set_last_tax_paid(tax);
                 return End_Turn_State::PAYED_TAX;
             } else {
+                context->declare_bankrupt(current_player, nullptr);
                 return End_Turn_State::BANKRUPT;
             }
         }

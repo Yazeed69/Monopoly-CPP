@@ -1,6 +1,8 @@
 #include "Game.h"
 #include "UIController.h"
 #include "State.h"
+#include "Property.h"
+#include "Player.h"
 
 
 //GAME STATE
@@ -59,6 +61,65 @@ int main() {
                 game->process_manage_assets(game_state, manage_assets_state, option, full_sets, prices);
                 ui.process_manage_assets(game_state, manage_assets_state, option, full_sets, prices);
             }
+            if (game_state == Game_State::TRADE) {
+                std::vector<Player*> active_players = game->get_context()->get_active_players();
+                std::vector<Player*> candidates;
+                std::vector<std::string> candidate_names;
+                for (Player* player : active_players) {
+                    if (player != game->get_context()->get_current_player()) {
+                        candidates.push_back(player);
+                        candidate_names.push_back(player->get_name());
+                    }
+                }
+                if (candidates.empty()) {
+                    ui.reaction("No available players to trade with.");
+                } else {
+                    candidate_names.push_back("Cancel");
+                    ui.prompt("Choose a player to trade with:", candidate_names);
+                    std::cin >> option;
+                    if (option > 0 && option <= candidate_names.size() && option != candidate_names.size()) {
+                        Player* trade_partner = candidates[option - 1];
+                        std::vector<Tile*> assets = game->get_context()->get_current_player()->get_assets();
+                        std::vector<Property*> properties;
+                        std::vector<std::string> property_names;
+                        for (Tile* asset : assets) {
+                            Property* property = dynamic_cast<Property*>(asset);
+                            if (property) {
+                                properties.push_back(property);
+                                property_names.push_back(property->get_name());
+                            }
+                        }
+                        if (properties.empty()) {
+                            ui.reaction("You have no properties to trade.");
+                        } else {
+                            property_names.push_back("Cancel");
+                            ui.prompt("Select a property to trade:", property_names);
+                            std::cin >> option;
+                            if (option > 0 && option <= property_names.size() && option != property_names.size()) {
+                                Property* selected_property = properties[option - 1];
+                                ui.reaction("Enter the cash price for the trade (0 to cancel).");
+                                unsigned int price = 0;
+                                std::cin >> price;
+                                if (price > 0) {
+                                    ui.prompt(trade_partner->get_name() + ", do you accept this trade?", {"Yes", "No"});
+                                    unsigned int accept_option = 0;
+                                    std::cin >> accept_option;
+                                    if (accept_option == 1) {
+                                        if (!game->get_context()->transfer_property(game->get_context()->get_current_player(), trade_partner, selected_property, price)) {
+                                            ui.reaction("Trade failed. The other player may not have enough funds.");
+                                        } else {
+                                            ui.reaction("Trade completed successfully.");
+                                        }
+                                    } else {
+                                        ui.reaction("Trade declined.");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                game_state = Game_State::RESET_STATE;
+            }
             if (game_state == Game_State::RESET_STATE){
                 state = State::NORMAL;
                 game_state = Game_State::NO_REWARD;
@@ -101,6 +162,16 @@ int main() {
             }
         }
         game->end_turn();
+        if (Player::get_active_players() <= 1) {
+            ui.print_board();
+            std::vector<Player*> active_players = game->get_context()->get_active_players();
+            if (!active_players.empty()) {
+                ui.reaction("Game over! Winner: " + active_players.front()->get_name());
+            } else {
+                ui.reaction("Game over! No remaining players.");
+            }
+            break;
+        }
     }
 
 

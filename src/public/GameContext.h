@@ -11,6 +11,8 @@
 #include "Player.h"
 #include "Dice.h"
 
+class Property;
+
 class GameContext {
     public:
         GameContext();
@@ -26,7 +28,7 @@ class GameContext {
         Dice* get_die(unsigned int i) const;
 
         Tile* move_player(unsigned int roll, Game_State& reward);
-        void move_player_to_tile(Tile* tile, unsigned int tile_index);
+        void move_player_to_tile(Tile* tile, unsigned int tile_index, bool passGo, unsigned int goBonus);
 
         unsigned int get_turn();
         void next_player();
@@ -34,6 +36,10 @@ class GameContext {
         void roll_dice(Player* player);
 
         void buy_property();
+        bool transfer_property(Player* from, Player* to, Property* property, unsigned int price);
+        void declare_bankrupt(Player* debtor, Player* creditor);
+        void update_rents_for_color_set(const std::string& color_set);
+        std::vector<Player*> get_active_players() const;
 
         void take_to_jail();
         void release_from_jail();
