@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "Bookkeeper.h"
+#include "State.h"
 
 class Tile;
 class Property;
@@ -58,7 +59,11 @@ class Player {
         bool get_rolled_double() const;
         void set_rolled_double(const bool rolled_double);
 
-        const unsigned int get_rounds_in_jail() const;
+        unsigned int get_consecutive_doubles() const;
+        void increment_consecutive_doubles();
+        void reset_consecutive_doubles();
+
+        unsigned int get_rounds_in_jail() const;
         void increment_rounds_in_jail();
         void reset_rounds_in_jail();
 
@@ -76,9 +81,17 @@ class Player {
         unsigned int get_num_railroads() const;
         unsigned int get_num_utilities() const;
 
-        void add_get_out_of_jail_free_card();
-        bool use_get_out_of_jail_free_card();
-        unsigned int get_get_out_of_jail_free_cards() const;
+        // buildings across every street the player holds, used by the repair cards
+        unsigned int get_num_houses() const;
+        unsigned int get_num_hotels() const;
+
+        unsigned int net_worth() const;
+
+        void add_jail_card(const Deck_Type deck);
+        bool consume_jail_card(const Deck_Type deck);
+        bool has_jail_card(const Deck_Type deck) const;
+        bool has_any_jail_card() const;
+        unsigned int get_jail_cards() const;
 
         bool is_active() const;
         void set_active(bool is_active);
@@ -99,6 +112,7 @@ class Player {
         std::unordered_map<std::string, unsigned int> color_set_tracker;
         bool in_jail;
         bool rolled_double;
+        unsigned int consecutive_doubles;
         unsigned int roll;
         unsigned int last_paid_rent;
         unsigned int last_tax_paid;  
@@ -110,7 +124,8 @@ class Player {
         std::string card_text;
 
         unsigned int rounds_in_jail;
-        unsigned int get_out_of_jail_free_cards;
+        unsigned int chance_jail_cards;
+        unsigned int community_jail_cards;
         bool active;
 
 

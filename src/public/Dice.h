@@ -1,5 +1,5 @@
 #ifndef DICE_H
-#define DICE
+#define DICE_H
 
 #include <random>
 #include <chrono>

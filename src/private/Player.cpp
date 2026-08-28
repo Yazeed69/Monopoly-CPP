@@ -19,11 +19,13 @@ Player::Player() {
     last_tax_paid = 0;
     last_roll = 0;
     rolled_double = false;
+    consecutive_doubles = 0;
     bookkeeper = std::make_unique<Bookkeeper>();
     num_railroads = 0;
     num_utilities = 0;
     rounds_in_jail = 0;
-    get_out_of_jail_free_cards = 0;
+    chance_jail_cards = 0;
+    community_jail_cards = 0;
     active = true;
 }
 
@@ -39,11 +41,13 @@ Player::Player(const std::string& name, const char pawn, const unsigned int bala
     last_tax_paid = 0;
     last_roll = 0;
     rolled_double = false;
+    consecutive_doubles = 0;
     bookkeeper = std::make_unique<Bookkeeper>();
     num_railroads = 0;
     num_utilities = 0;
     rounds_in_jail = 0;
-    get_out_of_jail_free_cards = 0;
+    chance_jail_cards = 0;
+    community_jail_cards = 0;
     active = true;
 }
 
@@ -58,12 +62,17 @@ Player::Player(const Player& other) {
     last_tax_paid = other.last_tax_paid;
     last_roll = other.last_roll;
     rolled_double = other.rolled_double;
+    consecutive_doubles = other.consecutive_doubles;
     num_railroads = other.num_railroads;
     num_utilities = other.num_utilities;
     rounds_in_jail = other.rounds_in_jail;
-    get_out_of_jail_free_cards = other.get_out_of_jail_free_cards;
+    chance_jail_cards = other.chance_jail_cards;
+    community_jail_cards = other.community_jail_cards;
     active = other.active;
     bookkeeper = std::make_unique<Bookkeeper>(*other.bookkeeper);
+    if (active) {
+        active_players++;
+    }
 }
 
 Player& Player::operator=(const Player& other) {
@@ -78,11 +87,13 @@ Player& Player::operator=(const Player& other) {
         last_tax_paid = other.last_tax_paid;
         last_roll = other.last_roll;
         rolled_double = other.rolled_double;
+        consecutive_doubles = other.consecutive_doubles;
         num_railroads = other.num_railroads;
         num_utilities = other.num_utilities;
         rounds_in_jail = other.rounds_in_jail;
-        get_out_of_jail_free_cards = other.get_out_of_jail_free_cards;
-        active = other.active;
+        chance_jail_cards = other.chance_jail_cards;
+        community_jail_cards = other.community_jail_cards;
+        set_active(other.active);
         bookkeeper = std::make_unique<Bookkeeper>(*other.bookkeeper);
     }
     return *this;
@@ -99,12 +110,17 @@ Player::Player(Player&& other) noexcept {
     last_tax_paid = other.last_tax_paid;
     last_roll = other.last_roll;
     rolled_double = other.rolled_double;
+    consecutive_doubles = other.consecutive_doubles;
     num_railroads = other.num_railroads;
     num_utilities = other.num_utilities;
     rounds_in_jail = other.rounds_in_jail;
-    get_out_of_jail_free_cards = other.get_out_of_jail_free_cards;
+    chance_jail_cards = other.chance_jail_cards;
+    community_jail_cards = other.community_jail_cards;
     active = other.active;
     bookkeeper = std::move(other.bookkeeper);
+    // the moved-from player no longer holds a seat at the table
+    other.active = false;
+    other.assets.clear();
 }
 
 Player& Player::operator=(Player&& other) noexcept {
@@ -119,12 +135,16 @@ Player& Player::operator=(Player&& other) noexcept {
         last_tax_paid = other.last_tax_paid;
         last_roll = other.last_roll;
         rolled_double = other.rolled_double;
+        consecutive_doubles = other.consecutive_doubles;
         num_railroads = other.num_railroads;
         num_utilities = other.num_utilities;
         rounds_in_jail = other.rounds_in_jail;
-        get_out_of_jail_free_cards = other.get_out_of_jail_free_cards;
-        active = other.active;
+        chance_jail_cards = other.chance_jail_cards;
+        community_jail_cards = other.community_jail_cards;
+        set_active(other.active);
         bookkeeper = std::move(other.bookkeeper);
+        other.active = false;
+        other.assets.clear();
     }
     return *this;
 }
@@ -198,17 +218,16 @@ void Player::set_roll(const unsigned int roll) {
 }
 
 void Player::add_asset(Tile* asset) {
-    Property* property = dynamic_cast<Property*>(asset);
-    if (!property) {
-        return;
-    }
-    bookkeeper->add_property(property->get_color_set());
-    assets.push_back(asset);
+    bool full_set = false;
+    add_asset(asset, full_set);
 }
 
 void Player::add_asset(Tile* asset, bool& full_set) {
     Property* property = dynamic_cast<Property*>(asset);
     if (!property) {
+        return;
+    }
+    if (std::find(assets.begin(), assets.end(), asset) != assets.end()) {
         return;
     }
     std::string color_set = property->get_color_set();
@@ -249,7 +268,13 @@ void Player::clear_assets() {
 std::string Player::assets_string() const {
     std::ostringstream oss;
     for (auto asset : assets) {
-        oss << asset->get_abbreviation() << " ";
+        const Property* property = dynamic_cast<const Property*>(asset);
+        oss << asset->get_abbreviation();
+        // a trailing star marks a deed that is currently mortgaged
+        if (property && property->get_mortgaged()) {
+            oss << "\033[33m*\033[0m";
+        }
+        oss << " ";
     }
     return oss.str();
 }
@@ -262,7 +287,19 @@ void Player::set_rolled_double(const bool rolled_double) {
     this->rolled_double = rolled_double;
 }
 
-const unsigned int Player::get_rounds_in_jail() const {
+unsigned int Player::get_consecutive_doubles() const {
+    return consecutive_doubles;
+}
+
+void Player::increment_consecutive_doubles() {
+    consecutive_doubles++;
+}
+
+void Player::reset_consecutive_doubles() {
+    consecutive_doubles = 0;
+}
+
+unsigned int Player::get_rounds_in_jail() const {
     return rounds_in_jail;
 }
 
@@ -317,20 +354,78 @@ unsigned int Player::get_num_utilities() const {
     return num_utilities;
 }
 
-void Player::add_get_out_of_jail_free_card() {
-    get_out_of_jail_free_cards++;
+unsigned int Player::get_num_houses() const {
+    unsigned int houses = 0;
+    for (Tile* asset : assets) {
+        Street* street = dynamic_cast<Street*>(asset);
+        // a street sitting on five buildings is a hotel, not five houses
+        if (street && street->get_num_houses() < 5) {
+            houses += street->get_num_houses();
+        }
+    }
+    return houses;
 }
 
-bool Player::use_get_out_of_jail_free_card() {
-    if (get_out_of_jail_free_cards == 0) {
+unsigned int Player::get_num_hotels() const {
+    unsigned int hotels = 0;
+    for (Tile* asset : assets) {
+        Street* street = dynamic_cast<Street*>(asset);
+        if (street) {
+            hotels += street->get_num_hotels();
+        }
+    }
+    return hotels;
+}
+
+unsigned int Player::net_worth() const {
+    unsigned int value = balance;
+    for (Tile* asset : assets) {
+        Property* property = dynamic_cast<Property*>(asset);
+        if (!property) {
+            continue;
+        }
+        value += (property->get_mortgaged()) ? property->get_mortgage_value() : property->get_purchase_price();
+        Street* street = dynamic_cast<Street*>(asset);
+        if (street) {
+            value += street->get_num_houses() * street->get_build_cost();
+        }
+    }
+    return value;
+}
+
+void Player::add_jail_card(const Deck_Type deck) {
+    if (deck == Deck_Type::CHANCE) {
+        chance_jail_cards++;
+    } else {
+        community_jail_cards++;
+    }
+}
+
+bool Player::consume_jail_card(const Deck_Type deck) {
+    if (deck == Deck_Type::CHANCE) {
+        if (chance_jail_cards == 0) {
+            return false;
+        }
+        chance_jail_cards--;
+        return true;
+    }
+    if (community_jail_cards == 0) {
         return false;
     }
-    get_out_of_jail_free_cards--;
+    community_jail_cards--;
     return true;
 }
 
-unsigned int Player::get_get_out_of_jail_free_cards() const {
-    return get_out_of_jail_free_cards;
+bool Player::has_jail_card(const Deck_Type deck) const {
+    return (deck == Deck_Type::CHANCE) ? chance_jail_cards > 0 : community_jail_cards > 0;
+}
+
+bool Player::has_any_jail_card() const {
+    return chance_jail_cards > 0 || community_jail_cards > 0;
+}
+
+unsigned int Player::get_jail_cards() const {
+    return chance_jail_cards + community_jail_cards;
 }
 
 bool Player::is_active() const {

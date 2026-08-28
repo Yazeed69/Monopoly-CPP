@@ -20,6 +20,9 @@ class Property : public Tile {
         void set_color_set(const std::string& color_set);
         void set_purchase_price(const unsigned int purchase_price);
 
+        bool get_mortgaged() const;
+        void set_mortgaged(const bool mortgaged);
+
         
     private:
         Player* owner;
@@ -27,6 +30,7 @@ class Property : public Tile {
         unsigned int purchase_price;
         unsigned int mortgage_value;
         unsigned int unmortgage_value;
+        bool mortgaged;
 };
 
 #endif

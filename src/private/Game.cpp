@@ -2,25 +2,51 @@
 
 #include <algorithm>
 
-Game::Game() {
-    this->context = new GameContext();
+Game::Game(const std::vector<std::string>& names, bool free_parking_pot) {
+    this->context = new GameContext(names, free_parking_pot);
+    this->debt_success_state = End_Turn_State::CONTINUE;
+}
+
+Game::~Game() {
+    delete context;
 }
 
 GameContext* Game::get_context() const {
     return context;
 }
 
+bool Game::is_ready() const {
+    return context->get_board()->is_loaded() && !context->get_players().empty();
+}
+
+void Game::award_go_bonus(Game_State& game_state) {
+    if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
+        context->get_current_player()->add_balance(GameContext::go_bonus);
+    }
+}
+
 void Game::process_turn(State state, Game_State& game_state, unsigned int option, bool& valid_option) {
-    std::vector<std::string> full_sets;
+    Player* player = context->get_current_player();
     switch (state) {
         case State::NORMAL:
             switch (option) {
                 case 1:
-                    context->roll_dice(context->get_current_player());
-                    context->set_current_tile(context->move_player(context->get_current_player()->get_roll(), game_state));
-                    if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
-                        context->get_current_player()->add_balance(200);
+                    context->clear_pending_rent();
+                    context->roll_dice(player);
+                    if (player->get_rolled_double()) {
+                        player->increment_consecutive_doubles();
+                        if (player->get_consecutive_doubles() >= 3) {
+                            // three doubles in a row is a trip to jail, not a third move
+                            context->take_to_jail();
+                            game_state = Game_State::THIRD_DOUBLE_TO_JAIL;
+                            valid_option = true;
+                            break;
+                        }
+                    } else {
+                        player->reset_consecutive_doubles();
                     }
+                    context->set_current_tile(context->move_player(player->get_roll(), game_state));
+                    award_go_bonus(game_state);
                     valid_option = true;
                     break;
                 case 2:
@@ -32,103 +58,84 @@ void Game::process_turn(State state, Game_State& game_state, unsigned int option
             }
             break;
         case State::JAIL:
-            context->get_current_player()->increment_rounds_in_jail();
+        case State::JAIL_LAST_ROUND:
             switch (option) {
                 case 1:
-                    context->roll_dice(context->get_current_player());
-                    if (context->get_current_player()->get_rolled_double()){
+                    context->clear_pending_rent();
+                    context->roll_dice(player);
+                    if (player->get_rolled_double()){
                         context->release_from_jail();
-                        context->set_current_tile(context->move_player(context->get_current_player()->get_roll(), game_state));
-                        if (game_state == Game_State::PASSED_GO_REWARD || game_state == Game_State::LANDED_ON_GO_REWARD) {
-                            context->get_current_player()->add_balance(200);
-                        }
-                        state = State::NORMAL;
+                        context->set_current_tile(context->move_player(player->get_roll(), game_state));
+                        award_go_bonus(game_state);
+                        // leaving on a double does not also earn another roll
+                        player->set_rolled_double(false);
+                        player->reset_consecutive_doubles();
+                    } else if (state == State::JAIL_LAST_ROUND) {
+                        // third failed attempt, the fine stops being optional
+                        context->charge(player, nullptr, GameContext::jail_fine);
+                        debt_success_state = End_Turn_State::CONTINUE;
+                        game_state = Game_State::FORCED_JAIL_FINE;
+                    } else {
+                        player->increment_rounds_in_jail();
+                        game_state = Game_State::STAYED_IN_JAIL;
                     }
                     valid_option = true;
                     break;
                 case 2:
-                    if (context->get_current_player()->withdraw_balance(50)) {
-                        context->release_from_jail();
-                        state = State::NORMAL;
+                    // paying is optional here, so do not let it be the thing that ends their game
+                    if (context->raisable_cash(player) >= GameContext::jail_fine) {
+                        context->charge(player, nullptr, GameContext::jail_fine);
+                        debt_success_state = End_Turn_State::CONTINUE;
                         game_state = Game_State::PAID_JAIL_FINE;
-                        valid_option = true;
-                    } else {
-                        context->declare_bankrupt(context->get_current_player(), nullptr);
                         valid_option = true;
                     }
                     break;
                 case 3:
-                    if (context->get_current_player()->use_get_out_of_jail_free_card()) {
-                        context->release_from_jail();
-                        state = State::NORMAL;
+                    if (context->use_jail_card(player)) {
+                        debt_success_state = End_Turn_State::CONTINUE;
                         game_state = Game_State::PAID_JAIL_FINE;
                         valid_option = true;
                     }
                     break;
-            }
-            break;
-        case State::JAIL_LAST_ROUND:
-            switch (option) {
-                case 1:
-                    if (context->get_current_player()->withdraw_balance(50)){
-                        context->release_from_jail();
-                        state = State::NORMAL;
-                        game_state = Game_State::PAID_JAIL_FINE;
-                    } else {
-                        context->declare_bankrupt(context->get_current_player(), nullptr);
-                    }
-                    valid_option = true;
+                case 4:
+                    game_state = Game_State::MANAGE_ASSETS;
                     break;
-                case 2:
-                    if (context->get_current_player()->use_get_out_of_jail_free_card()) {
-                        context->release_from_jail();
-                        game_state = Game_State::PAID_JAIL_FINE;
-                        valid_option = true;
-                    }
+                case 5:
+                    game_state = Game_State::TRADE;
                     break;
             }
             break;
     }
 }
 
-void Game::process_manage_assets(Game_State& state, Manage_Assets_State& manage_asset_state, unsigned int option, std::vector<std::string>& full_sets, std::vector<std::string>& prices) {
-    if (full_sets.size() == 0){
-        manage_asset_state = Manage_Assets_State::NULL_STATE;
-        state = Game_State::NO_REWARD;
+void Game::complete_jail_exit(Game_State& game_state, bool move_now) {
+    Player* player = context->get_current_player();
+    context->release_from_jail();
+    if (!move_now) {
         return;
     }
-    if (option > full_sets.size()){
-        manage_asset_state = Manage_Assets_State::NULL_STATE;
-        state = Game_State::NO_REWARD;
-        return;
+    // the compulsory fine still leaves the player the roll they already made
+    context->set_current_tile(context->move_player(player->get_roll(), game_state));
+    award_go_bonus(game_state);
+    player->set_rolled_double(false);
+    player->reset_consecutive_doubles();
+}
+
+Manage_Assets_State Game::process_manage_assets(Manage_Assets_Menu menu, Property* target) {
+    if (!target) {
+        return Manage_Assets_State::NULL_STATE;
     }
-    full_sets[option - 1];
-    if (context->get_current_player()->get_balance() >= std::stoi(prices[option - 1])){
-        for (int i = 0; i < 40; i++){
-            if (context->get_tiles()[i]->get_name() == full_sets[option - 1]){
-                if (dynamic_cast<Street*>(context->get_tiles()[i])->get_num_houses() == 5){
-                    manage_asset_state = Manage_Assets_State::BUILD_FAIL_MAX_BUILDINGS;
-                    break;
-                }
-                Street* selected_street = dynamic_cast<Street*>(context->get_tiles()[i]);
-                std::string color_set = selected_street->get_color_set();
-                std::vector<Street*> set_streets = context->get_board()->get_color_set_assets(color_set);
-                unsigned int min_houses = selected_street->get_num_houses();
-                for (Street* street : set_streets) {
-                    min_houses = std::min(min_houses, street->get_num_houses());
-                }
-                if (selected_street->get_num_houses() != min_houses) {
-                    manage_asset_state = Manage_Assets_State::BUILD_FAIL_NOT_EQUAL_BUILDINGS;
-                    break;
-                }
-                selected_street->build();
-                context->get_current_player()->withdraw_balance(std::stoi(prices[option - 1]));
-                manage_asset_state = Manage_Assets_State::BUILD_SUCCESS;
-                break;
-            }
-        }
-    } else {
-        manage_asset_state = Manage_Assets_State::BUILD_FAIL_NO_MONEY;
+    switch (menu) {
+        case Manage_Assets_Menu::BUILD:
+            return context->build_house(dynamic_cast<Street*>(target));
+        case Manage_Assets_Menu::SELL:
+            return context->sell_house(dynamic_cast<Street*>(target));
+        case Manage_Assets_Menu::MORTGAGE:
+            return context->mortgage_property(target);
+        case Manage_Assets_Menu::UNMORTGAGE:
+            return context->unmortgage_property(target);
+        default:
+            return Manage_Assets_State::NULL_STATE;
     }
 }
 
@@ -139,21 +146,35 @@ const std::string Game::game_process_card(Tile_State& tile_state) {
     } else if (tile_state == Tile_State::DRAW_CHANCE) {
         card_text = context->draw_chance();
     }
+    if (context->has_pending_debt() || context->has_pending_collections()) {
+        debt_success_state = End_Turn_State::CONTINUE;
+    }
     return card_text;
 }
 
-End_Turn_State Game::handle_rent_payment(unsigned int rent) {
-    Tile* tile = context->get_current_tile();
-    Player* owner = dynamic_cast<Property*>(tile)->get_owner();
-
-    if (context->get_current_player()->withdraw_balance(rent)) {
-        context->get_current_player()->set_last_paid_rent(rent);
-        owner->add_balance(rent);
-        return End_Turn_State::PAYED_RENT;
-    } else {
-        context->declare_bankrupt(context->get_current_player(), owner);
-        return End_Turn_State::BANKRUPT;
+End_Turn_State Game::resolve_debt(bool allow_raise) {
+    switch (context->settle_pending_debt(allow_raise)) {
+        case Payment_State::PAID:
+            return debt_success_state;
+        case Payment_State::SHORT:
+            return End_Turn_State::SHORT_ON_CASH;
+        default:
+            return End_Turn_State::BANKRUPT;
     }
+}
+
+End_Turn_State Game::handle_rent_payment(unsigned int rent) {
+    Property* property = dynamic_cast<Property*>(context->get_current_tile());
+    Player* owner = (property) ? property->get_owner() : nullptr;
+    Player* payer = context->get_current_player();
+
+    if (!owner || owner == payer || rent == 0) {
+        return End_Turn_State::CONTINUE;
+    }
+    payer->set_last_paid_rent(rent);
+    context->charge(payer, owner, rent);
+    debt_success_state = End_Turn_State::PAYED_RENT;
+    return resolve_debt(true);
 }
 
 
@@ -162,61 +183,53 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
     Player* current_player = context->get_current_player();
 
     switch (state) {
-        case Tile_State::UNOWNED:
-            if (option == 1) {
-                context->buy_property();
-                return End_Turn_State::BOUGHT_PROPERTY;
-            } else if (option == 2) {
-                return End_Turn_State::PASSED_ON_PROPERTY;
+        case Tile_State::UNOWNED: {
+            Property* property = dynamic_cast<Property*>(tile);
+            if (!property) {
+                return End_Turn_State::CONTINUE;
             }
-            break;
+            if (option == 1) {
+                if (current_player->get_balance() < property->get_purchase_price()) {
+                    return End_Turn_State::NO_MONEY_TO_BUY;
+                }
+                return (context->buy_property()) ? End_Turn_State::BOUGHT_PROPERTY : End_Turn_State::NO_MONEY_TO_BUY;
+            }
+            return End_Turn_State::PASSED_ON_PROPERTY;
+        }
 
         case Tile_State::OWN_PROPERTY:
             return End_Turn_State::CONTINUE;
 
-        case Tile_State::OWNED_STREET: {
-            Street* street_tile = dynamic_cast<Street*>(tile);
-            if (!street_tile) return End_Turn_State::CONTINUE;
-            return handle_rent_payment(street_tile->get_rent());
-        }
-
-        case Tile_State::OWNED_RAILROAD: {
-            Railroad* railroad_tile = dynamic_cast<Railroad*>(tile);
-            if (!railroad_tile) return End_Turn_State::CONTINUE;
-            unsigned int rent = railroad_tile->get_rent(railroad_tile->get_owner()->get_num_railroads());
-            return handle_rent_payment(rent);
-        }
-
-        case Tile_State::OWNED_UTILITY: {
-            Utility* utility_tile = dynamic_cast<Utility*>(tile);
-            
-            if (!utility_tile) return End_Turn_State::CONTINUE;
-            unsigned int rent = utility_tile->get_rent(utility_tile->get_owner()->get_num_utilities(), context->get_current_player()->get_roll());
-            return handle_rent_payment(rent);
-        }
+        case Tile_State::OWNED_STREET:
+        case Tile_State::OWNED_RAILROAD:
+        case Tile_State::OWNED_UTILITY:
+            return handle_rent_payment(context->rent_due(tile, current_player));
 
         case Tile_State::MORTGAGED:
         case Tile_State::DRAW_CC:
         case Tile_State::DRAW_CHANCE:
+        case Tile_State::HYBRID:
+        case Tile_State::GO:
         case Tile_State::FREE:
             return End_Turn_State::CONTINUE;
 
         case Tile_State::TAX: {
             Tax* tax_tile = dynamic_cast<Tax*>(tile);
-            if (!tax_tile) return End_Turn_State::CONTINUE;
-            int tax = tax_tile->get_tax();
-            if (current_player->withdraw_balance(tax)) {
-                current_player->set_last_tax_paid(tax);
-                return End_Turn_State::PAYED_TAX;
-            } else {
-                context->declare_bankrupt(current_player, nullptr);
-                return End_Turn_State::BANKRUPT;
+            if (!tax_tile) {
+                return End_Turn_State::CONTINUE;
             }
+            unsigned int tax = tax_tile->get_tax();
+            current_player->set_last_tax_paid(tax);
+            context->charge(current_player, nullptr, tax);
+            debt_success_state = End_Turn_State::PAYED_TAX;
+            return resolve_debt(true);
         }
 
         case Tile_State::FREE_POT: {
             FreeParking* parking_tile = dynamic_cast<FreeParking*>(tile);
-            if (!parking_tile) return End_Turn_State::CONTINUE;
+            if (!parking_tile) {
+                return End_Turn_State::CONTINUE;
+            }
             int pot = parking_tile->get_pot();
             if (pot > 0) {
                 current_player->add_balance(pot);
@@ -227,22 +240,36 @@ End_Turn_State Game::process_turn(Tile_State state, unsigned int option) {
         }
 
         case Tile_State::TO_JAIL:
-            context->get_current_tile()->exit_path(current_player->get_pawn());
-            context->get_players_locations()[current_player] = 10;
-            current_player->set_in_jail(true);
-            dynamic_cast<Hybrid*> (context->get_tiles()[10])->send_to_jail(current_player->get_pawn());
-            context->set_current_tile(context->get_tiles()[10]);
+            context->take_to_jail();
             return End_Turn_State::TO_JAIL;
 
         default:
             return End_Turn_State::CONTINUE;
     }
-
-    return End_Turn_State::CONTINUE;  // Default fallback
 }
-
-
 
 void Game::end_turn(){
     context->next_player();
+}
+
+bool Game::is_over() const {
+    return context->get_active_players().size() <= 1;
+}
+
+Player* Game::get_winner() const {
+    std::vector<Player*> active_players = context->get_active_players();
+    if (active_players.empty()) {
+        return nullptr;
+    }
+    if (active_players.size() == 1) {
+        return active_players.front();
+    }
+    // nobody has been knocked out yet, the richest player is ahead
+    Player* leader = active_players.front();
+    for (Player* player : active_players) {
+        if (player->net_worth() > leader->net_worth()) {
+            leader = player;
+        }
+    }
+    return leader;
 }

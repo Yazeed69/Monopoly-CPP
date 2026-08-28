@@ -43,10 +43,16 @@ Bookkeeper::Bookkeeper() {
 }
 
 void Bookkeeper::add_property(const std::string& color) {
+    if (!is_tracked(color)) {
+        return;
+    }
     properties[color]++;
 }
 
 void Bookkeeper::remove_property(const std::string& color) {
+    if (!is_tracked(color) || properties[color] == 0) {
+        return;
+    }
     properties[color]--;
 }
 
@@ -61,5 +67,19 @@ std::vector<std::string> Bookkeeper::full_sets() const {
 }
 
 bool Bookkeeper::is_full_set(const std::string &color) const {
+    if (!is_tracked(color)) {
+        return false;
+    }
     return properties.at(color) == max_properties.at(color);
+}
+
+bool Bookkeeper::is_tracked(const std::string &color) const {
+    return max_properties.find(color) != max_properties.end();
+}
+
+int Bookkeeper::get_count(const std::string &color) const {
+    if (!is_tracked(color)) {
+        return 0;
+    }
+    return properties.at(color);
 }

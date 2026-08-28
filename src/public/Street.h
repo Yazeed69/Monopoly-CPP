@@ -11,12 +11,18 @@ class Street : public Property {
         unsigned int get_num_houses() const;
         unsigned int get_num_hotels() const;
         unsigned int get_build_cost() const;
+        unsigned int get_sell_price() const;
         unsigned int get_rent() const;
         unsigned int get_base_rent() const;
         unsigned int get_full_set_rent();
         const std::string& get_houses() const;
         void set_rent(unsigned int rent);
         void reset_buildings();
+
+        bool get_full_set() const;
+        void set_full_set(const bool full_set);
+        // rent always follows the buildings, the colour set and the mortgage flag
+        void refresh_rent();
 
         void build();
         void sell();
@@ -27,7 +33,7 @@ class Street : public Property {
 
     private:
 
-        
+        void refresh_houses();
 
         std::string hosues;
         unsigned int rent;
@@ -40,6 +46,7 @@ class Street : public Property {
         unsigned int rent_3_houses;
         unsigned int rent_4_houses;
         unsigned int rent_hotel;
+        bool full_set;
 
 };
 

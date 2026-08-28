@@ -13,6 +13,8 @@ class Bookkeeper {
         // return all full sets
         std::vector<std::string> full_sets() const;
         bool is_full_set(const std::string& color) const;
+        bool is_tracked(const std::string& color) const;
+        int get_count(const std::string& color) const;
         
     private:
         std::unordered_map<std::string, int> max_properties;

@@ -3,14 +3,18 @@
 
 Hybrid::Hybrid() {
     players_in_jail = 0;
+    update_jail();
 }
 
 Hybrid::Hybrid(const std::string& name, const std::string& abbreviation, const std::string& desc, const std::string& UI_color) : Tile(name, abbreviation, desc, UI_color) {
-    set_abbreviation("    {}");
     players_in_jail = 0;
+    update_jail();
 }
 
 void Hybrid::send_to_jail(char pawn) {
+    if (pawns_in_jail.find(pawn) != std::string::npos) {
+        return;
+    }
     if (players_in_jail < max_players_in_jail) {
         pawns_in_jail += pawn;
         players_in_jail++;
@@ -19,11 +23,13 @@ void Hybrid::send_to_jail(char pawn) {
 }
 
 void Hybrid::release_from_jail(char pawn) {
-    if (players_in_jail > 0) {
-        pawns_in_jail.erase(pawns_in_jail.find(pawn), 1);
-        players_in_jail--;
-        update_jail();
+    std::string::size_type position = pawns_in_jail.find(pawn);
+    if (position == std::string::npos) {
+        return;
     }
+    pawns_in_jail.erase(position, 1);
+    players_in_jail--;
+    update_jail();
 }
 
 void Hybrid::update_jail(){

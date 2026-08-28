@@ -10,6 +10,10 @@ class FreeParking : public Tile {
     
         int get_pot();
         int peek_pot() const;
+        void add_to_pot(int amount);
+
+        bool get_using_pot() const;
+        void set_using_pot(bool using_pot);
 
         Tile_State Action() override;
         Tile_State Action(Player* player) override;

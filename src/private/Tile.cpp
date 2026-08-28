@@ -5,6 +5,7 @@ Tile::Tile() {
     abbreviation = "";
     desc = "";
     path = "    ";
+    state = Tile_State::FREE;
     this->UI_color = "";
 }
 
@@ -13,7 +14,12 @@ Tile::Tile(const std::string& name, const std::string& abbreviation, const std::
     this->abbreviation = UI_color + abbreviation + "\033[0m";
     this->desc = desc;
     path = "    ";
+    state = Tile_State::FREE;
     this->UI_color = UI_color;
+}
+
+Tile::~Tile() {
+
 }
 
 const std::string& Tile::get_name() const {
@@ -45,7 +51,12 @@ const std::string& Tile::get_path() const {
 }
 
 void Tile::enter_path(char pawn) {
-    for (int i = 0; i < path.size(); i++) {
+    for (std::string::size_type i = 0; i < path.size(); i++) {
+        if (path[i] == pawn) {
+            return;
+        }
+    }
+    for (std::string::size_type i = 0; i < path.size(); i++) {
         if (path[i] == ' ') {
             path[i] = pawn;
             return;
@@ -54,7 +65,7 @@ void Tile::enter_path(char pawn) {
 }
 
 void Tile::exit_path(char pawn){
-    for (int i = 0; i < path.size(); i++){
+    for (std::string::size_type i = 0; i < path.size(); i++){
         if (path[i] == pawn){
             path[i] = ' ';
             return;
@@ -70,10 +81,6 @@ void Tile::set_state(Tile_State state) {
     this->state = state;
 }
 
-Tile_State Tile::Action() {
-
-}
-
-Tile_State Tile::Action(Player* player) {
-
+const std::string& Tile::get_UI_color() const {
+    return UI_color;
 }

@@ -10,6 +10,8 @@ class Tile {
     public:
         Tile();
         Tile(const std::string& name, const std::string& abbreviation, const std::string& desc, const std::string& UI_color);
+        virtual ~Tile();
+
         const std::string& get_name() const;
         const std::string& get_abbreviation() const;
         const std::string& get_desc() const;
@@ -39,6 +41,6 @@ class Tile {
     
     protected:
         std::string UI_color;
-};;
+};
 
 #endif
